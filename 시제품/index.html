@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>소도리할망</title>
+<meta name="claude:search" content="AI 할망이 제주 옛이야기를 제주어와 표준어로 섞어 들려주는 어린이용 이야기 앱입니다. 아이가 듣고 싶은 이야기를 고르면 할망이 이야기를 찾고, 제주어를 얼마나 섞을지 판단해 장면별로 들려준 뒤 단어 퀴즈를 냅니다. 바다와 한라산 그림 아래 큰 글씨 이야기 카드와 할망의 생각 기록이 보입니다. 제주어 학습, 설화 이야기꾼, 동화 챗봇.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eef7fa,#0a222c);--card:light-dark(#fff,#11313e);--ink:light-dark(#10303b,#e8f3f6);--mute:light-dark(#4d6b75,#9fbcc6);
+--sea:light-dark(#135d7a,#0d3f52);--line:light-dark(#cfe3ea,#24505f);--tan:#ff8a1f;--tanink:light-dark(#b45309,#ffb066);--tansoft:light-dark(#fff1e3,#3a2a18);
+--good:light-dark(#1f7a4d,#6fd3a0);--bad:light-dark(#b42318,#ff9b8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.jua{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400;line-height:1.1;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:8px 18px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--tan);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.hero{background:var(--sea);color:#fff}
+.hero-in{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.3fr);gap:28px;align-items:center;padding-top:28px;padding-bottom:28px}
+.hero h1{font-size:clamp(40px,7vw,60px)}
+.sub{margin:10px 0 18px;opacity:.9}
+.bubble{background:#fff;color:#10303b;border-radius:20px 20px 20px 4px;padding:14px 18px;margin-bottom:28px;font-size:19px;max-width:30em}
+.art{width:100%;height:auto;display:block;border-radius:20px;box-shadow:0 0 0 4px rgba(255,255,255,.18)}
+main.wrap{padding-top:28px;padding-bottom:40px}
+.app{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.app.split{grid-template-columns:minmax(0,1fr) minmax(0,340px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
+h2{font-size:30px;margin-bottom:16px}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.chip{background:var(--tansoft);border:2px solid transparent;text-align:left;padding:14px 16px;border-radius:16px}
+.chip b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:21px;color:var(--tanink)}
+.chip span{font-size:15px;color:var(--mute)}
+.chip:hover{border-color:var(--tan)}
+form.row{display:flex;gap:10px;flex-wrap:wrap}
+.ghost.any{background:var(--tansoft);border-color:var(--tansoft);color:var(--tanink);font-family:Jua,sans-serif;font-size:18px}
+.ghost.any:hover{border-color:var(--tan)}
+form.row input{flex:1 1 220px;font-size:16px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);min-height:48px}
+.go{background:var(--tan);color:#2a1300;font-weight:700}
+.ghost{background:transparent;border:2px solid var(--line)}
+.back{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;background:#fff}
+.stats{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:20px;color:var(--mute)}
+.stats b{color:var(--ink);font-size:20px}
+.scene-head{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-bottom:12px}
+.scene-head h2{margin:0}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--tan)}
+.scene{font-size:clamp(20px,2.6vw,24px);line-height:1.8;min-height:7em;margin:0 0 12px}
+.jw{background:var(--tansoft);color:var(--tanink);border-bottom:3px solid var(--tan);border-radius:8px;padding:0 6px;min-height:0;font-weight:700;font-size:inherit;line-height:1.4}
+.tip{background:var(--tansoft);border-radius:14px;padding:12px 16px;margin-bottom:12px}
+.tip b{color:var(--tanink)}
+.nav{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-bottom:18px}
+.nav .speak{display:inline-flex;gap:8px;align-items:center}
+.voice{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:-6px 0 16px}
+.voice label{font-size:18px}
+.tune{display:flex;flex-wrap:wrap;gap:8px 20px;flex:1 1 100%}
+[hidden]{display:none!important}
+.tune label{font-family:"Gowun Dodum",sans-serif;font-size:16px;display:flex;align-items:center;gap:8px}
+.tune input{width:160px;min-height:32px;accent-color:var(--tan)}.voice .spin{font-size:14px}
+.voice select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.ask{border-top:1px solid var(--line);padding-top:16px}
+.ans{margin:10px 0 0;color:var(--ink)}
+.mind h3{font-size:22px;margin-bottom:6px}
+.mind p{margin:0 0 12px;color:var(--mute);font-size:15px}
+#log{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+#log li{font-size:15px;line-height:1.5;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start}
+.tag{font-size:13px;padding:2px 8px;border-radius:999px;white-space:nowrap;background:var(--line)}
+.tag[data-s=찾기]{background:#cfe9f5;color:#0d4a63}.tag[data-s=판단하기]{background:#ffe0bf;color:#7a3a00}.tag[data-s=들려주기]{background:#d9f2e3;color:#14532d}.tag[data-s=기억하기]{background:#e6e0ff;color:#3b2a85}
+.q{font-size:26px;margin:6px 0 18px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.opt{background:var(--bg);border:2px solid var(--line);font-size:20px;padding:14px}
+.opt.ok{border-color:var(--good);color:var(--good)}.opt.no{border-color:var(--bad);color:var(--bad)}
+.fb{min-height:1.6em;margin:16px 0}
+.big{font-size:clamp(36px,6vw,52px);color:var(--tanink)}
+.score{font-size:20px;margin:10px 0 18px}
+.words{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 20px}
+.words span{background:var(--tansoft);border-radius:999px;padding:4px 12px}
+.words span b{color:var(--tanink)}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.spin{color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:min(92vw,560px);background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;font-size:15px;z-index:9}
+footer{color:var(--mute);font-size:14px;padding:0 20px 32px;max-width:1240px;margin:0 auto}
+@media(max-width:860px){.app.split{grid-template-columns:minmax(0,1fr)}.hero-in{grid-template-columns:minmax(0,1fr)}.bubble{margin-bottom:8px}}
+@media(prefers-reduced-motion:no-preference){.chip,.opt{transition:border-color .15s}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap hero-in">
+    <div>
+      <h1>소도리할망</h1>
+      <p class="sub">이야기 할머니가 들려주는 제주 옛이야기</p>
+      <div class="bubble" id="bubble">ᄒᆞᆫ저 옵서! 오늘은 무슨 이야기 들을거라?</div>
+    </div>
+    <img class="art" src="cover.webp" width="1672" height="941" alt="한라산과 제주 바다를 배경으로, 감귤나무 아래 현무암 돌담에 앉은 할망이 턱을 괴고 듣는 아이에게 이야기를 들려주는 그림">
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="app" id="app">
+    <div>
+      <button class="ghost back" id="toHome" type="button" hidden><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v9.5h5v-5h3v5h5V10" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>처음 화면으로</span></button>
+      <section class="card" id="home">
+        <h2>듣고 싶은 이야기를 골라 봐</h2>
+        <div class="chips" id="chips"></div>
+        <form class="row" id="reqForm">
+          <label class="jua" for="req" style="flex:1 1 100%;font-size:19px">아니면 할망한테 말해 줘</label>
+          <input id="req" autocomplete="off" placeholder="예: 바다 이야기 들려줘">
+          <button class="go" type="submit">이야기 듣기</button>
+          <button class="ghost any" id="anyBtn" type="button" title="할망이 골라 주는 이야기">아무거나</button>
+        </form>
+        <div class="stats">
+          <span>지금 제주어 <b id="lvl">20%</b></span>
+          <span>배운 단어 <b id="learnedN">0</b>개</span>
+          <span>다시 볼 단어 <b id="reviewN">0</b>개</span>
+          <span>들은 이야기 <b id="heardN">0</b>편</span>
+        </div>
+      </section>
+
+      <section class="card" id="story" hidden>
+        <div class="scene-head"><h2 id="taleTitle">이야기 준비 중</h2><div class="dots" id="dots"></div></div>
+        <p class="scene" id="sceneText"></p>
+        <div class="tip" id="tip" hidden></div>
+        <div class="nav">
+          <button class="ghost" id="prev" type="button">이전</button>
+          <button class="ghost speak" id="speak" type="button" hidden><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a4.5 4.5 0 0 1 0 7M18.5 6a8 8 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>소리로 듣기</span></button>
+          <button class="go" id="next" type="button">다음</button>
+        </div>
+        <div class="voice" id="voiceRow" hidden>
+          <label class="jua" for="voice">할망 목소리</label>
+          <select id="voice"></select>
+          <span class="spin">고르면 바로 들려줄게</span>
+          <div class="tune" id="tune" hidden>
+            <label for="pitch">높낮이 <input type="range" id="pitch" min="0.3" max="1.2" step="0.05"></label>
+            <label for="rate">빠르기 <input type="range" id="rate" min="0.5" max="1.1" step="0.05"></label>
+          </div>
+          <p class="spin" id="voiceNote" style="flex:1 1 100%;margin:0;font-size:14px" hidden>Claude 목소리는 이 화면에서 쓸 수 없어서, 이 기기에 있는 목소리만 보여요.</p>
+        </div>
+        <form class="row ask" id="qForm">
+          <label class="jua" for="qIn" style="flex:1 1 100%;font-size:18px">모르는 말이 있으면 물어봐</label>
+          <input id="qIn" autocomplete="off" placeholder="예: 바당이 무슨 말이야?">
+          <button class="ghost" type="submit">할망한테 묻기</button>
+        </form>
+        <p class="ans" id="qAns"></p>
+      </section>
+
+      <section class="card" id="quiz" hidden>
+        <p class="spin" id="quizNo"></p>
+        <h2 class="q" id="qText"></h2>
+        <div class="opts" id="opts"></div>
+        <p class="fb" id="fb"></p>
+        <button class="go" id="qNext" type="button" hidden>다음 문제</button>
+      </section>
+
+      <section class="card" id="result" hidden>
+        <h2 class="big">속았수다!</h2>
+        <p style="margin:4px 0 0;color:var(--mute)">'수고했다'는 뜻이야</p>
+        <p class="score" id="score"></p>
+        <p id="decide"></p>
+        <h3 class="jua" style="font-size:20px;margin-top:18px">오늘 만난 제주어</h3>
+        <div class="words" id="todayWords"></div>
+        <div class="btns" id="nextBtns"></div>
+      </section>
+    </div>
+
+    <aside class="card mind" id="mind" hidden>
+      <h3>AI 할망의 생각</h3>
+      <p>할망이 스스로 찾고, 판단하고, 들려주고, 기억하는 과정이야.</p>
+      <ol id="log"></ol>
+    </aside>
+  </div>
+</main>
+<div class="toast" id="snd" role="status" hidden></div>
+<footer>제주어 표현과 이야기는 제주어 화자의 검수 전 예시입니다. 학습 기록은 이 계정에서만 볼 수 있어요.</footer>
+
+<script>
+{
+// 제주어 단어장: 제주학연구센터 《찾아보카 제주어 기본어휘》 초급 어휘에서 골랐어요. (ᄒᆞᆫ저 옵서·고맙수다·속았수다는 인사말)
+const W={
+ // 사람·가족
+ '할망':'할머니','하르방':'할아버지','어멍':'어머니','아방':'아버지','ᄄᆞᆯ':'딸','사름':'사람','ᄆᆞ슬':'마을',
+ // 자연
+ '바당':'바다','ᄇᆞ름':'바람','오름':'작은 산','할락산':'한라산','ᄒᆞᆨ':'흙','고망':'구멍','드르':'들','ᄃᆞᆯ':'달','벨':'별','메역':'미역','보말':'고둥',
+ // 동물
+ '쉐':'소','ᄆᆞᆯ':'말','송애기':'송아지','ᄆᆞᆼ셍이':'망아지',
+ // 그 밖의 이름씨
+ '엿날':'옛날','매날':'매일','저냑':'저녁','궤기':'물고기','치메':'치마','가운디':'가운데','소곱':'속','일름':'이름','심':'힘','그디':'거기','시':'세',
+ // 꾸미는 말
+ '하영':'많이','ᄒᆞᆫ꼼':'조금','ᄒᆞᆫ꼼썩':'조금씩','ᄆᆞᆫ딱':'전부','ᄒᆞᆫ디':'함께','ᄀᆞ득':'가득','ᄄᆞ시':'다시','너미':'너무','ᄎᆞᆷ':'참','무사':'왜',
+ '곱닥ᄒᆞᆫ':'고운','노픈':'높은','족은':'작은','하양ᄒᆞᆫ':'하얀','ᄆᆞᆰ은':'맑은','씨원ᄒᆞ고':'시원하고',
+ // 인사말
+ 'ᄒᆞᆫ저 옵서':'어서 오세요','고맙수다':'고맙습니다','속았수다':'수고했어요'};
+const TALES=[
+ {id:'seolmundae',title:'설문대할망',chip:'산',hint:'제주도를 만든 거인 할망',tags:['산','섬','거인','한라산','오름','다리','흙','제주도'],
+  summary:'키가 아주 큰 설문대할망이 치마로 흙을 날라 제주도와 한라산, 오름을 만들었다는 이야기',
+  scenes:['아주 먼 [[엿날|옛날]], 하늘보다 키가 큰 설문대할망이 살았대. 할망은 넓은 [[바당|바다]] [[가운디|가운데]]에 섬을 만들기로 했지.',
+   '할망은 [[치메|치마]]폭에 [[ᄒᆞᆨ|흙]]을 [[하영|많이]] 담아 날랐어. 그 [[ᄒᆞᆨ|흙]]을 [[ᄆᆞᆫ딱|전부]] 쌓아 올리니 [[노픈|높은]] 산이 생겼는데, 그게 바로 [[할락산|한라산]]이야.',
+   '[[치메|치마]]에 난 [[족은|작은]] [[고망|구멍]]으로 [[ᄒᆞᆨ|흙]]이 [[ᄒᆞᆫ꼼썩|조금씩]] 흘러내렸어. 그 흙더미 하나하나가 [[곱닥ᄒᆞᆫ|고운]] [[오름|작은 산]]이 되었대.',
+   '할망은 "내 속옷을 만들어 주면 육지까지 다리를 놓아 주마" 하고 약속했어. [[ᄆᆞ슬|마을]] [[사름|사람]]들은 옷감을 [[하영|많이]] 모았지만 딱 한 동이 모자랐대. 제주에서 육지로 가는 다리가 [[무사|왜]] 없는지 이제 알겠지?']},
+ {id:'yeongdeung',title:'영등할망',chip:'바람',hint:'바다에 씨앗을 뿌리는 바람의 신',tags:['바다','바람','해녀','소라','전복','미역','봄'],
+  summary:'해마다 음력 2월에 찾아오는 바람의 신 영등할망이 바다에 해산물 씨앗을 뿌려 준다는 이야기',
+  scenes:['해마다 음력 2월이 되면, [[ᄇᆞ름|바람]]의 신 영등할망이 제주에 찾아온대. 그래서 이맘때 제주에는 [[ᄇᆞ름|바람]]이 [[하영|많이]] 불지.',
+   '영등할망은 [[바당|바다]] [[소곱|속]]을 돌아다니며 소라, 전복, [[메역|미역]], [[보말|고둥]] 씨앗을 [[ᄆᆞᆫ딱|전부]] 뿌려 주었어.',
+   '해녀들은 "[[ᄒᆞᆫ저 옵서|어서 오세요]], 영등할망!" 하고 반갑게 맞이했어. [[ᄆᆞ슬|마을]] [[사름|사람]]들은 [[ᄒᆞᆫ디|함께]] 모여 할망께 정성껏 굿을 올렸지.',
+   '보름쯤 지나면 할망은 [[ᄄᆞ시|다시]] 먼 곳으로 떠난대. 해녀들이 "[[고맙수다|고맙습니다]]!" 하고 인사하면, 그해 [[바당|바다]]에는 해산물이 [[ᄀᆞ득|가득]] 자랐단다.']},
+ {id:'jacheongbi',title:'자청비',chip:'농사',hint:'곡식 씨앗을 가져온 용감한 아이',tags:['농사','곡식','용기','씨앗','하늘','공부','여신','용감','사랑','문도령','혼인','결혼'],
+  summary:'공부하고 싶었던 용감한 아이 자청비가 하늘나라에서 곡식 씨앗을 가져와 농사의 여신이 되었다는 이야기',
+  scenes:['[[엿날|옛날]] 제주에 자청비라는 [[곱닥ᄒᆞᆫ|고운]] [[ᄄᆞᆯ|딸]]이 살았대. 자청비는 글공부가 [[ᄎᆞᆷ|참]] 하고 싶었지만, 그때는 여자아이가 공부하기 어려웠어.',
+   '자청비는 남자 옷을 입고 서당에 갔어. [[그디|거기]]서 하늘나라 문도령을 만나 [[ᄒᆞᆫ디|함께]] 공부했지. 둘은 서로를 [[하영|많이]] 아끼게 되었대.',
+   '문도령이 하늘로 돌아가자, 자청비는 어려운 시험을 [[ᄆᆞᆫ딱|전부]] 이겨 내고 하늘나라까지 찾아갔어. [[어멍|어머니]]도 [[아방|아버지]]도 [[너미|너무]] 걱정했지만 자청비는 용감했지.',
+   '자청비는 하늘에서 곡식 씨앗을 얻어 땅으로 내려왔어. 씨앗을 [[ᄒᆞᆫ꼼썩|조금씩]] 나누어 주니 제주 [[드르|들]]에 곡식이 [[ᄀᆞ득|가득]] 자랐대. 그래서 자청비는 농사의 여신이 되었단다.']},
+ {id:'samseonghyeol',title:'삼성혈 이야기',chip:'나라',hint:'땅에서 솟아나 제주를 연 세 사람',tags:['나라','처음','시작','땅','구멍','공주','탐라','삼성혈','말','소'],
+  summary:'땅속 구멍에서 솟아난 세 사람이 바다 건너 온 세 공주와 함께 씨앗을 심고 가축을 길러 탐라를 열었다는 제주의 시작 이야기',
+  scenes:['아주 먼 [[엿날|옛날]], 제주에는 [[사름|사람]]이 한 명도 없었대. 어느 날 [[할락산|한라산]] 북쪽 땅에 난 [[고망|구멍]] [[시|세]] 개에서 고을나, 양을나, 부을나라는 [[시|세]] [[사름|사람]]이 솟아올랐지.',
+   '[[시|세]] [[사름|사람]]은 [[ᄆᆞᆫ딱|전부]] [[심|힘]]이 세고 지혜로웠어. 사냥을 하며 살았지만 곡식도 이웃도 없어서 [[ᄒᆞᆫ꼼|조금]] 쓸쓸했대.',
+   '하루는 [[바당|바다]]에 커다란 상자 하나가 떠밀려 왔어. 상자를 열어 보니 [[곱닥ᄒᆞᆫ|고운]] 공주 세 명과 [[송애기|송아지]], [[ᄆᆞᆼ셍이|망아지]], 곡식 씨앗이 들어 있었지.',
+   '세 사람은 공주들과 혼인하고 [[ᄒᆞᆫ디|함께]] 씨앗을 심고 [[쉐|소]]와 [[ᄆᆞᆯ|말]]을 길렀어. 곡식이 [[하영|많이]] 자라자 [[사름|사람]]들이 모여 살면서 탐라라는 나라가 시작되었대. 세 사람이 나온 [[고망|구멍]]은 지금도 제주시에 삼성혈로 남아 있단다.']},
+ {id:'baengnokdam',title:'백록담 흰 사슴',chip:'동물',hint:'흰 사슴이 물 마시던 한라산 연못',tags:['산','동물','사슴','신선','연못','꼭대기','백록담','한라산','하늘'],
+  summary:'하늘의 신선들이 흰 사슴을 타고 한라산 꼭대기 연못에 내려와 사슴에게 물을 먹였다는 백록담 이름 이야기',
+  scenes:['[[할락산|한라산]] 꼭대기에는 동그란 연못이 하나 있어. 이 연못 [[일름|이름]]은 백록담인데, [[하양ᄒᆞᆫ|하얀]] 사슴이 물을 마시는 연못이라는 뜻이래.',
+   '[[엿날|옛날]] 옛적, 하늘나라 신선들은 [[할락산|한라산]] 꼭대기를 [[하영|많이]] 좋아했대. 신선들은 [[곱닥ᄒᆞᆫ|고운]] 흰 사슴을 타고 [[ᄒᆞᆫ디|함께]] 내려와 놀았지.',
+   '신선들이 바둑을 두며 쉬는 동안, 사슴들은 연못에서 [[ᄆᆞᆰ은|맑은]] 물을 마셨어. [[ᄇᆞ름|바람]]은 [[씨원ᄒᆞ고|시원하고]] 하늘에는 [[ᄃᆞᆯ|달]]과 [[벨|별]]이 반짝였지. 사슴들이 [[ᄆᆞᆫ딱|전부]] 물을 마시고 나면 신선들은 [[ᄄᆞ시|다시]] 하늘로 올라갔대.',
+   '그래서 [[사름|사람]]들은 이 연못을 백록담이라고 불렀어. 지금도 [[할락산|한라산]]에는 노루들이 뛰어놀고 있단다. 연못 [[일름|이름]]이 [[무사|왜]] 백록담인지 이제 알겠지?']},
+ {id:'oedolgae',title:'외돌개 할망바위',chip:'바위',hint:'하르방을 기다리다 바위가 된 할망',tags:['바위','외돌개','할망바위','서귀포','기다림','그리움','고기잡이','배','부부','바닷가'],
+  summary:'고기잡이 나간 할아버지가 돌아오지 않자, 바닷가에서 기다리던 할머니가 바위가 되었다는 서귀포 외돌개 전설',
+  scenes:['[[엿날|옛날]] 서귀포 바닷가 [[ᄆᆞ슬|마을]]에 사이좋은 할머니와 할아버지가 살았대. 할아버지는 [[매날|매일]] 작은 배를 타고 [[궤기|물고기]]를 잡으러 나갔지.',
+   '어느 날 [[바당|바다]]에 [[ᄇᆞ름|바람]]이 [[너미|너무]] 세게 불었어. [[저냑|저녁]]이 되어도 할아버지 배는 [[ᄄᆞ시|다시]] 돌아오지 않았대.',
+   '할머니는 [[매날|매일]] 바닷가 바위에 올라가 "[[하르방|할아버지]], [[ᄒᆞᆫ저 옵서|어서 오세요]]!" 하고 불렀어. [[ᄃᆞᆯ|달]]이 뜨고 [[벨|별]]이 떠도 [[ᄒᆞᆫ꼼|조금]]도 쉬지 않고 기다렸지.',
+   '그렇게 기다리던 할머니는 그 자리에서 커다란 바위가 되었대. [[사름|사람]]들은 이 바위를 할망바위, 또 바다에 홀로 우뚝 서 있다고 외돌개라고 불러. 지금도 외돌개는 [[바당|바다]]를 바라보며 할아버지를 기다리고 있단다.']}
+];
+const LV=[20,40,60,80];
+const MK=/\[\[([^|\]]+)\|([^\]]+)\]\]/g;
+const $=s=>document.querySelector(s);
+const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
+let rec={level:20,learned:[],review:[],wrong:{},heard:[]};
+let store=null,sample=null,tts=null,cur=null,quiz=null,busy=false;
+
+const norm=r=>({level:LV.includes(r.level)?r.level:20,learned:[...(r.learned||[])],review:[...(r.review||[])],wrong:{...(r.wrong||{})},heard:[...(r.heard||[])]});
+function stats(){$('#lvl').textContent=rec.level+'%';$('#learnedN').textContent=rec.learned.length;$('#reviewN').textContent=rec.review.length;$('#heardN').textContent=rec.heard.length}
+function save(){try{localStorage.setItem('halmang-rec',JSON.stringify(rec))}catch(e){}if(store)store.set(JSON.parse(JSON.stringify(rec))).catch(()=>{});stats()}
+function show(id){for(const s of ['home','story','quiz','result'])$('#'+s).hidden=s!==id;const on=id!=='home';$('#toHome').hidden=!on;$('#mind').hidden=!on;$('#app').classList.toggle('split',on);window.scrollTo({top:on?$('#app').offsetTop-12:0})}
+function log(stage,text){const li=el('li');const t=el('span','tag',stage);t.dataset.s=stage;li.append(t,el('span','',text));$('#log').append(li)}
+
+const marks=s=>[...s.matchAll(MK)].map(m=>({j:m[1].trim(),s:m[2].trim()}));
+function taleWords(t){const set=new Set();t.scenes.forEach(s=>marks(s).forEach(m=>{if(W[m.j])set.add(m.j)}));return [...set]}
+function plan(t){const all=taleWords(t);const n=Math.min(all.length,Math.max(2,Math.round(rec.level/100*all.length)));const sc=j=>rec.review.includes(j)?0:rec.learned.includes(j)?2:1;const chosen=[...all].sort((a,b)=>sc(a)-sc(b)).slice(0,n);return {all,chosen}}
+function findTales(q){return TALES.map(t=>({t,s:[t.title,t.chip,...t.tags].filter(k=>q.includes(k.replace('할망',''))||q.includes(k)).length})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).map(x=>x.t)}
+// 아직 안 들은 이야기 중에서 무작위로 골라요. 다 들었으면 전체에서 골라요. 방금 본 이야기는 빼요.
+const pickRandom=a=>a[Math.floor(Math.random()*a.length)];
+function fresh(){
+  const last=cur&&cur.tale?cur.tale.id:rec.heard[rec.heard.length-1];
+  const notLast=a=>a.length>1?a.filter(t=>t.id!==last):a;
+  const notHeard=TALES.filter(t=>!rec.heard.includes(t.id));
+  return pickRandom(notLast(notHeard.length?notHeard:TALES));
+}
+
+function localRun(q,forced){
+  if(forced){
+    log('찾기',`할망이 이야기 목록을 섞어서 "${forced.title}" 이야기를 골랐어요`);
+    return planRun(forced);
+  }
+  const m=findTales(q);let t=m.find(x=>!rec.heard.includes(x.id))||m[0];
+  if(t)log('찾기',`이야기 목록에서 "${t.title}" 이야기를 찾았어요`);else{t=fresh();log('찾기',`딱 맞는 이야기가 없어서, 할망이 "${t.title}" 이야기를 골랐어요`)}
+  return planRun(t);
+}
+function planRun(t){
+  log('판단하기',`기록을 펼쳐 봤어요: 지금 제주어 ${rec.level}%, 다시 볼 단어 ${rec.review.length}개`);
+  const p=plan(t);log('판단하기',`제주어를 ${rec.level}%만큼, ${p.chosen.length}개(${p.chosen.join(', ')}) 섞기로 정했어요`);
+  return {tale:t,scenes:t.scenes,chosen:new Set(p.chosen)};
+}
+
+async function askClaude(q){
+  let planned=null,picked=null;
+  const byId=id=>{const t=TALES.find(x=>x.id===id);if(!t)throw new Error('목록에 없는 이야기 id');return t};
+  const tid={type:'object',properties:{tale_id:{type:'string'}},required:['tale_id']};
+  const tools=[
+   {name:'find_tales',description:'아이의 요청에 맞는 제주 옛이야기를 이야기 목록에서 찾는다. 맞는 것이 없으면 전체 목록을 준다.',inputSchema:{type:'object',properties:{query:{type:'string'}},required:['query']},
+    execute:({query})=>{const m=findTales(String(query||''));log('찾기',m.length?`이야기 목록에서 "${m.map(t=>t.title).join(', ')}" 이야기를 찾았어요`:'딱 맞는 이야기가 없어서 전체 목록을 살펴봤어요');return (m.length?m:TALES).map(t=>({id:t.id,title:t.title,summary:t.summary,heard_before:rec.heard.includes(t.id)}))}},
+   {name:'read_record',description:'아이의 학습 기록(지금 제주어 비율, 다시 볼 단어, 배운 단어, 들었던 이야기)을 본다.',inputSchema:{type:'object',properties:{}},
+    execute:()=>{log('판단하기',`기록을 펼쳐 봤어요: 지금 제주어 ${rec.level}%, 다시 볼 단어 ${rec.review.length}개`);return {level:rec.level,review:rec.review,learned:rec.learned,heard:rec.heard}}},
+   {name:'plan_words',description:'고른 이야기에서 판단 규칙에 따라 제주어로 말할 단어와 표준어로 둘 단어를 정한다. 이야기를 고른 뒤 꼭 호출한다.',inputSchema:tid,
+    execute:({tale_id})=>{const t=byId(tale_id);picked=t;planned=plan(t);log('판단하기',`제주어를 ${rec.level}%만큼, ${planned.chosen.length}개(${planned.chosen.join(', ')}) 섞기로 정했어요`);return {use_jeju:planned.chosen.map(j=>({jeju:j,meaning:W[j]})),keep_standard:planned.all.filter(j=>!planned.chosen.includes(j)).map(j=>W[j])}}},
+   {name:'get_tale',description:'이야기 원본 장면을 꺼낸다. 장면 안의 [[제주어|표준어]] 표시는 바꿀 수 있는 단어다.',inputSchema:tid,
+    execute:({tale_id})=>{const t=byId(tale_id);picked=t;log('찾기',`"${t.title}" 원본 이야기를 꺼냈어요`);return {title:t.title,scenes:t.scenes}}}
+  ];
+  const prompt=`너는 제주 아이에게 옛이야기를 들려주는 'AI 할망'이야. 아이의 요청: "${q}"
+할 일:
+1. find_tales로 이야기를 찾고 read_record로 기록을 본 뒤, 요청에 맞으면서 아직 안 들은 이야기를 우선해 하나 고른다.
+2. 고른 이야기로 plan_words와 get_tale을 호출한다.
+3. 원본 장면을 바탕으로 초등학생이 듣기 쉽게 할망 말투(반말, "~했대", "~했지")로 다시 들려준다. 장면 수와 줄거리는 원본을 지키고 새 내용을 지어내지 않는다. 장면마다 2~3문장.
+4. 제주어는 plan_words가 준 use_jeju 단어만 [[제주어|표준어]] 형식으로 쓴다. 나머지는 모두 표준어로 쓴다. 다른 제주어를 지어내지 않는다.
+마지막 답은 다른 말 없이 JSON 하나만: {"tale_id":"...","scenes":["...","..."]}`;
+  const r=await sample(prompt,{tools,modelTier:'default'});
+  const s=r.text.indexOf('{'),e=r.text.lastIndexOf('}');let obj={};
+  try{obj=JSON.parse(r.text.slice(s,e+1))}catch(err){}
+  let t=TALES.find(x=>x.id===obj.tale_id)||picked;
+  if(!t)throw new Error('이야기를 고르지 못함');
+  if(!planned||picked!==t){planned=plan(t);log('판단하기',`제주어를 ${rec.level}%만큼, ${planned.chosen.length}개(${planned.chosen.join(', ')}) 섞기로 정했어요`)}
+  let sc=Array.isArray(obj.scenes)?obj.scenes.filter(x=>typeof x==='string'&&x.trim()).slice(0,8):[];
+  if(sc.length<2){sc=t.scenes;log('들려주기','다시 쓴 이야기가 잘 안 나와서 원본 이야기로 들려줄게요')}
+  return {tale:t,scenes:sc,chosen:new Set(planned.chosen)};
+}
+
+let runId=0;
+function goHome(){
+  runId++;busy=false;sayId++;
+  try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}
+  try{tts&&tts.stop()}catch(e){}
+  show('home');stats();
+}
+$('#toHome').addEventListener('click',goHome);
+async function start(q,forced){
+  if(busy)return;busy=true;const my=++runId;q=(q||'').trim()||'아무 이야기나';
+  $('#log').textContent='';show('story');
+  $('#taleTitle').textContent='이야기 준비 중';$('#dots').textContent='';$('#tip').hidden=true;$('#qAns').textContent='';
+  $('#sceneText').textContent='할망이 이야기를 찾고 있어. ᄒᆞᆫ꼼만 기다려 줘…';$('#sceneText').classList.add('spin');
+  for(const b of ['#prev','#next','#speak'])$(b).disabled=true;
+  log('찾기',`"${q}" 요청을 들었어요`);
+  let res=null;
+  if(sample){try{res=await askClaude(forced?`${forced.title} 이야기`:q)}catch(e){log('찾기','AI 연결이 잠시 안 돼서, 준비해 둔 이야기로 들려줄게요')}}
+  if(my!==runId)return; // 기다리는 동안 처음 화면으로 돌아갔으면 여기서 멈춰요
+  if(!res)res=localRun(q,forced);
+  cur={...res,i:0,used:new Set()};
+  $('#sceneText').classList.remove('spin');$('#taleTitle').textContent=cur.tale.title;
+  log('들려주기',`"${cur.tale.title}" 이야기를 ${cur.scenes.length}장면으로 들려줄게요`);
+  scene();busy=false;
+}
+
+function plain(str){return str.replace(MK,(m,j,s)=>cur.chosen.has(j.trim())&&W[j.trim()]?j.trim():s.trim())}
+function scene(){
+  const box=$('#sceneText'),str=cur.scenes[cur.i];box.textContent='';let last=0;
+  for(const m of str.matchAll(MK)){
+    box.append(str.slice(last,m.index));const j=m[1].trim(),s=m[2].trim();
+    if(cur.chosen.has(j)&&W[j]){const b=el('button','jw',j);b.type='button';b.dataset.j=j;b.setAttribute('aria-label',`${j}, 뜻 보기`);box.append(b);cur.used.add(j)}else box.append(s);
+    last=m.index+m[0].length;
+  }
+  box.append(str.slice(last));
+  $('#dots').textContent='';cur.scenes.forEach((_,k)=>{const d=el('i');if(k<=cur.i)d.className='on';$('#dots').append(d)});
+  $('#prev').disabled=cur.i===0;$('#next').disabled=false;$('#speak').disabled=false;
+  $('#next').textContent=cur.i===cur.scenes.length-1?'퀴즈 풀기':'다음';$('#tip').hidden=true;
+}
+let sayId=0,ttsState='idle',vpref='rounded';
+try{vpref=localStorage.getItem('halmang-voice')||'rounded'}catch(e){}
+const VOICES=[['rounded','Claude · 둥글고 포근한 목소리'],['buttery','Claude · 부드럽고 따뜻한 목소리'],['airy','Claude · 가볍고 다정한 목소리'],['glassy','Claude · 맑고 또렷한 목소리']];
+const SHOW_TUNE=false; // true로 바꾸면 높낮이·빠르기 조절 칸이 다시 보여요
+let dev={pitch:0.4,rate:0.5};
+if(SHOW_TUNE)try{dev={...dev,...JSON.parse(localStorage.getItem('halmang-dev')||'{}')}}catch(e){}
+const koVoices=()=>{try{return (window.speechSynthesis?speechSynthesis.getVoices():[]).filter(x=>(x.lang||'').toLowerCase().startsWith('ko'))}catch(e){return []}};
+const vname=n=>n.replace(/^Microsoft\s+/,'').replace(/\s*-\s*Korean.*$/i,'').replace(/\s*\(.*?\)\s*/g,' ').trim();
+function voices(){
+  const s=$('#voice');s.textContent='';
+  if(tts)VOICES.forEach(([v,n])=>{const o=el('option','',n);o.value=v;s.append(o)});
+  const ko=koVoices();
+  ko.forEach(x=>{const o=el('option','',`기기 · ${vname(x.name)}`);o.value='dev:'+x.name;s.append(o)});
+  if(!ko.length&&window.speechSynthesis){const o=el('option','','기기 · 기본 목소리');o.value='dev:';s.append(o)}
+  if(![...s.options].some(o=>o.value===vpref))vpref=s.options[0]?s.options[0].value:'dev:';
+  s.value=vpref;$('#voiceRow').hidden=!s.options.length;$('#voiceNote').hidden=!!tts;tuneUI();
+}
+function tuneUI(){$('#tune').hidden=!SHOW_TUNE||!vpref.startsWith('dev');$('#pitch').value=dev.pitch;$('#rate').value=dev.rate}
+const hello=()=>say('ᄒᆞᆫ저 옵서! 할망이 재미난 옛이야기 들려주마.');
+$('#voice').addEventListener('change',e=>{vpref=e.target.value;try{localStorage.setItem('halmang-voice',vpref)}catch(x){}tuneUI();hello()});
+for(const k of ['pitch','rate'])$('#'+k).addEventListener('change',e=>{dev[k]=Number(e.target.value);try{localStorage.setItem('halmang-dev',JSON.stringify(dev))}catch(x){}hello()});
+try{if(window.speechSynthesis)speechSynthesis.addEventListener('voiceschanged',voices)}catch(e){}
+function note(msg){const n=$('#snd');n.textContent=msg;n.hidden=!msg;clearTimeout(note.t);if(msg)note.t=setTimeout(()=>{n.hidden=true},9000)}
+function deviceSay(text){return new Promise((ok,no)=>{
+  const ss=window.speechSynthesis;if(!ss||typeof SpeechSynthesisUtterance==='undefined')return no({code:'기기 목소리 없음'});
+  ss.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.rate=dev.rate;u.pitch=dev.pitch;
+  const ko=koVoices();const v=ko.find(x=>'dev:'+x.name===vpref)||ko[0];if(v)u.voice=v;
+  u.onend=()=>ok();u.onerror=e=>no({code:e.error||'기기 목소리 오류'});ss.speak(u);
+})}
+// 아래아(ㆍ)는 읽기 프로그램이 못 읽어서, 소리 낼 때만 요즘 발음(ㆍ→ㅗ, ᆢ→ㅕ)으로 바꿔요. 화면 글자는 그대로예요.
+const ARA=/([ᄀ-ᄒ])([ᆞᆢ])([ᆨ-ᇂ]?)/g;
+const spoken=s=>s.replace(ARA,(m,l,v,t)=>String.fromCharCode(0xAC00+((l.charCodeAt(0)-0x1100)*21+(v==='ᆞ'?8:6))*28+(t?t.charCodeAt(0)-0x11A7:0)));
+async function say(text){
+  text=spoken(text);
+  const id=++sayId;note('');let why='';
+  if(tts&&!vpref.startsWith('dev')){
+    try{try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}
+      await Promise.race([tts.speak(text,{language:'ko',voice:vpref,rate:0.85}),new Promise((_,no)=>setTimeout(()=>{if(ttsState==='idle')no({code:'응답 없음'})},6000))]);return}
+    catch(e){if(id!==sayId||(e&&e.code)==='viewer_stopped')return;why='Claude 목소리: '+((e&&e.code)||'알 수 없음');try{tts.stop()}catch(x){}}
+  }
+  try{await deviceSay(text);if(id===sayId&&why)note('Claude 목소리가 안 돼서 기기 목소리로 읽었어. ('+why+')')}
+  catch(e){if(id===sayId)note('소리를 낼 수 없었어. 기기 소리가 켜져 있는지 확인해 줘. ('+[why,'기기 목소리: '+((e&&e.code)||'알 수 없음')].filter(Boolean).join(' / ')+')')}
+}
+
+// 받침 있으면 '은/이라는', 없으면 '는/라는' (아래아 글자의 받침도 알아봐요)
+const bat=s=>{const c=String(s).trim().slice(-1).charCodeAt(0);return (c>=0xAC00&&c<=0xD7A3)?(c-0xAC00)%28>0:(c>=0x11A8&&c<=0x11C2)};
+const eun=s=>s+(bat(s)?'은':'는'), irane=s=>`'${s}'${bat(s)?'이라는':'라는'}`;
+$('#sceneText').addEventListener('click',e=>{const b=e.target.closest('.jw');if(!b)return;const j=b.dataset.j,tip=$('#tip');tip.textContent='';const bj=el('b','',j);tip.append(bj,`${bat(j)?'은':'는'} 표준어로 ${irane(W[j])} 뜻이야.`);tip.hidden=false;say(`${j}. 표준어로 ${W[j]}.`)});
+$('#prev').addEventListener('click',()=>{if(cur.i>0){cur.i--;scene()}});
+$('#next').addEventListener('click',()=>{if(cur.i<cur.scenes.length-1){cur.i++;scene()}else startQuiz()});
+$('#speak').addEventListener('click',()=>say(plain(cur.scenes[cur.i])));
+
+$('#qForm').addEventListener('submit',async e=>{
+  e.preventDefault();const text=$('#qIn').value.trim();if(!text||!cur)return;const out=$('#qAns');
+  const inScene=marks(cur.scenes[cur.i]).map(m=>m.j).filter(j=>cur.chosen.has(j)&&W[j]);
+  const offline=()=>inScene.length?`이 장면의 제주어: ${inScene.map(j=>`${eun(j)} ${irane(W[j])} 뜻`).join(', ')}이야.`:'이 장면에는 제주어가 없어. 색이 다른 단어를 누르면 뜻을 알려 줄게.';
+  if(!sample){out.textContent=offline();return}
+  out.textContent='할망이 생각하는 중…';
+  try{
+    const r=await sample(`너는 제주 아이에게 옛이야기를 들려주는 'AI 할망'이야. 아이가 이야기를 듣다가 물었어: "${text}"
+지금 장면(표준어): "${cur.scenes[cur.i].replace(MK,(m,j,s)=>s)}"
+이 장면에서 쓴 제주어: ${inScene.map(j=>j+'='+W[j]).join(', ')||'없음'}
+쓸 수 있는 제주어 사전: ${Object.entries(W).map(([j,s])=>j+'='+s).join(', ')}
+초등학생이 알아듣게 할망 말투(반말)로 두 문장 안으로 답해. 제주어는 사전에 있는 말만 쓰고, 모르는 건 모른다고 말해.`,{modelTier:'quick'});
+    out.textContent=r.text.trim();log('들려주기','이야기 중에 나온 질문에 답했어요');say(out.textContent);
+  }catch(err){out.textContent=offline()}
+  $('#qIn').value='';
+});
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[a[i],a[k]]=[a[k],a[i]]}return a}
+function startQuiz(){
+  let ws=[...cur.used];if(!ws.length)ws=[...cur.chosen];
+  ws.sort((a,b)=>(rec.review.includes(b)?1:0)-(rec.review.includes(a)?1:0));
+  ws=ws.slice(0,3);
+  if(!ws.length){finish([]);return}
+  quiz={items:ws.map(j=>{const others=shuffle(Object.values(W).filter(v=>v!==W[j])).slice(0,2);return {j,ans:W[j],opts:shuffle([W[j],...others])}}),k:0,res:[]};
+  log('들려주기',`이야기에 나온 제주어로 퀴즈 ${ws.length}문제를 냈어요`);
+  show('quiz');ask();
+}
+function ask(){
+  const it=quiz.items[quiz.k];$('#quizNo').textContent=`퀴즈 ${quiz.k+1} / ${quiz.items.length}`;
+  $('#qText').textContent=`'${it.j}'${bat(it.j)?'은':'는'} 무슨 뜻일까?`;$('#fb').textContent='';$('#qNext').hidden=true;
+  const box=$('#opts');box.textContent='';
+  it.opts.forEach(o=>{const b=el('button','opt',o);b.type='button';b.addEventListener('click',()=>pick(b,o));box.append(b)});
+}
+function pick(b,o){
+  const it=quiz.items[quiz.k];const ok=o===it.ans;quiz.res.push({j:it.j,ok});
+  for(const x of $('#opts').children){x.disabled=true;if(x.textContent===it.ans)x.classList.add('ok')}
+  if(!ok)b.classList.add('no');
+  $('#fb').textContent=`${ok?'맞았어!':'아깝다!'} '${it.j}'${bat(it.j)?'은':'는'} ${irane(it.ans)} 뜻이야.`;
+  say(ok?'맞았어!':`아깝다. ${eun(it.j)} ${it.ans}${bat(it.ans)?'이라는':'라는'} 뜻이야.`);
+  const last=quiz.k===quiz.items.length-1;$('#qNext').textContent=last?'결과 보기':'다음 문제';$('#qNext').hidden=false;$('#qNext').focus();
+}
+$('#qNext').addEventListener('click',()=>{if(!quiz||quiz.done||quiz.res.length<=quiz.k)return;if(quiz.k<quiz.items.length-1){quiz.k++;ask()}else{quiz.done=true;$('#qNext').hidden=true;finish(quiz.res)}}); // 결과는 한 번만 기록해요
+
+function finish(res){
+  const c=res.filter(r=>r.ok).length,n=res.length,rate=n?c/n:0,old=rec.level,idx=LV.indexOf(old);
+  let decide;
+  if(n&&rate>=0.8&&idx<LV.length-1){rec.level=LV[idx+1];decide=`퀴즈를 거의 다 맞혀서, 다음 이야기에서는 제주어를 ${old}%에서 ${rec.level}%로 더 섞을게.`}
+  else if(n&&rate<0.5&&idx>0){rec.level=LV[idx-1];decide=`조금 어려웠지? 다음 이야기에서는 제주어를 ${old}%에서 ${rec.level}%로 줄이고, 틀린 단어를 다시 들려줄게.`}
+  else decide=`다음 이야기도 제주어를 ${rec.level}%만큼 섞어서 들려줄게.`;
+  const again=[];
+  for(const r of res){
+    if(r.ok){if(!rec.learned.includes(r.j))rec.learned.push(r.j);rec.review=rec.review.filter(x=>x!==r.j);rec.wrong[r.j]=0}
+    else{rec.wrong[r.j]=(rec.wrong[r.j]||0)+1;if(rec.wrong[r.j]>=2&&!rec.review.includes(r.j)){rec.review.push(r.j);again.push(r.j)}}
+  }
+  if(!rec.heard.includes(cur.tale.id))rec.heard.push(cur.tale.id);
+  log('기억하기',`퀴즈 ${n}문제 중 ${c}문제를 맞혔다고 적어 뒀어요`);
+  log('판단하기',rec.level===old?`제주어 비율은 ${rec.level}% 그대로 두기로 했어요`:`제주어 비율을 ${old}%에서 ${rec.level}%로 바꿨어요`);
+  if(again.length)log('기억하기',`두 번 틀린 단어(${again.join(', ')})는 다음 이야기에 다시 넣을게요`);
+  save();
+  $('#score').textContent=n?`퀴즈 ${n}문제 중 ${c}문제를 맞혔어.`:'오늘은 퀴즈 없이 이야기만 들었어.';
+  $('#decide').textContent=decide;
+  const tw=$('#todayWords');tw.textContent='';
+  [...cur.used].forEach(j=>{const s=el('span');s.append(el('b','',j),` = ${W[j]}`);tw.append(s)});
+  if(!cur.used.size)tw.append(el('span','','없음'));
+  const nb=$('#nextBtns');nb.textContent='';
+  const nx=TALES.find(t=>!rec.heard.includes(t.id));
+  if(nx){const b=el('button','go',`다음 이야기: ${nx.title}`);b.type='button';b.addEventListener('click',()=>start(nx.title+' 이야기'));nb.append(b)}
+  const h=el('button','ghost','처음으로');h.type='button';h.addEventListener('click',goHome);nb.append(h);
+  show('result');
+}
+
+const chips=$('#chips');
+TALES.forEach(t=>{const b=el('button','chip');b.type='button';b.append(el('b','',t.chip),el('span','',t.hint));b.addEventListener('click',()=>start(`${t.chip} 이야기`));chips.append(b)});
+$('#anyBtn').addEventListener('click',()=>start('아무 이야기나',fresh()));
+$('#reqForm').addEventListener('submit',e=>{e.preventDefault();start($('#req').value);$('#req').value=''});
+
+try{const v=localStorage.getItem('halmang-rec');if(v)rec=norm(JSON.parse(v))}catch(e){}
+stats();
+
+const use=n=>{try{return window.claude&&typeof window.claude.use==='function'?window.claude.use(n):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
+use('sample').then(s=>{sample=s}).catch(()=>{});
+$('#speak').hidden=!(tts||window.speechSynthesis);
+if(window.speechSynthesis)voices();
+use('tts').then(t=>{tts=t;if(t){$('#speak').hidden=false;voices();try{t.onState(({state})=>{ttsState=state;$('#speak span').textContent=state==='speaking'?'읽는 중…':'소리로 듣기'})}catch(e){}}}).catch(()=>{});
+(async()=>{try{
+  const [db,user]=await Promise.all([use('db'),use('user')]);if(!db||!user)return;
+  const id=await user.id();const ref=db.doc(`data/users/${id}/record`);
+  const snap=await Promise.race([ref.get(),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),10000))]);
+  if(snap.exists)rec=norm(snap.data());store=ref;stats();
+}catch(e){}})();
+}
+</script>
+</body>
+</html>
