@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>소도리할망 메뉴 구조도</title>
+<style>
+:root {
+  --bg: #f6f5f2; --surface: #ffffff; --border: #e6e3dc;
+  --text: #191919; --text2: #5f5f5f;
+  --orange: #e8762c; --orange-soft: #fdeee3;
+  --sea: #1f7fb6; --sea-soft: #e3f0f8;
+  --stone: #4a4a48; --stone-soft: #ecebe8;
+  --road: #d9c9a8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111111; --surface: #1b1b1b; --border: #2f2f2f;
+    --text: #efefef; --text2: #a8a8a8;
+    --orange: #f08a45; --orange-soft: #3a2618;
+    --sea: #4aa3d8; --sea-soft: #15293a;
+    --stone: #c9c7c2; --stone-soft: #262626;
+    --road: #5a4e38;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", system-ui, sans-serif;
+  line-height: 1.5;
+}
+main { max-width: 1180px; margin: 0 auto; padding: 32px 24px 48px; }
+header h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: -0.02em; }
+header p { margin: 0; color: var(--text2); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 16px; margin: 18px 0 0; font-size: 13px; color: var(--text2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { display: inline-block; width: 26px; height: 16px; border-radius: 5px; }
+.legend .l-stop { background: var(--orange); border-radius: 50%; width: 16px; }
+.legend .l-must { background: var(--surface); border: 2px solid var(--sea); }
+.legend .l-nice { border: 2px dashed var(--text2); }
+.legend .l-base { background: var(--stone-soft); border: 1px solid var(--border); }
+
+.map {
+  margin-top: 20px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 18px; padding: 28px 24px 26px;
+  display: grid; grid-template-columns: 1fr 250px; gap: 24px;
+}
+.trail { position: relative; }
+.trail-title { font-size: 13px; font-weight: 700; color: var(--text2); margin: 0 0 14px; }
+.trail-title b { color: var(--orange); }
+
+/* 올레길 */
+.road { position: absolute; left: 0; right: 0; top: 52px; height: 60px; pointer-events: none; }
+.road path { fill: none; stroke: var(--road); stroke-width: 14; stroke-linecap: round; }
+.road .dash { stroke: var(--surface); stroke-width: 2.5; stroke-dasharray: 10 10; }
+
+.stops { position: relative; display: grid; grid-template-columns: 0.7fr 1fr 1fr 1fr; gap: 14px; align-items: start; }
+.stop { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.pin {
+  width: 76px; height: 76px; border-radius: 50%;
+  background: var(--orange); color: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 28px; line-height: 1; box-shadow: 0 0 0 6px var(--surface); flex: none;
+}
+.pin small { font-size: 11px; font-weight: 700; margin-top: 3px; }
+.pin.start { background: var(--stone); width: 64px; height: 64px; margin-top: 6px; font-size: 24px; }
+.stop h2 { margin: 2px 0 0; font-size: 16px; text-align: center; }
+.stop .say { margin: -6px 0 2px; font-size: 12.5px; color: var(--text2); text-align: center; }
+
+.feat {
+  width: 100%; border-radius: 12px; padding: 11px 12px;
+  background: var(--sea-soft); border: 2px solid var(--sea);
+  font-size: 13px;
+}
+.feat b { display: block; font-size: 14px; margin-bottom: 2px; }
+.feat .why { color: var(--text2); font-size: 12px; }
+.feat.base { background: var(--stone-soft); border: 1px solid var(--border); }
+.feat.nice { background: var(--surface); border: 2px dashed var(--text2); }
+.feat.ask { background: var(--orange-soft); border: 2px solid var(--orange); }
+.feat.ask .btn { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; padding: 3px 10px; border-radius: 999px; background: var(--orange); color: #fff; font-size: 12px; font-weight: 700; }
+.tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; margin-left: 4px; vertical-align: 1px; }
+.tag.must { background: var(--sea); color: #fff; }
+.tag.nice { border: 1px dashed var(--text2); color: var(--text2); }
+.tag.base { background: var(--border); color: var(--text2); }
+.tag.from-b { background: var(--orange); color: #fff; }
+
+.taps { margin-top: 18px; padding: 10px 14px; border-radius: 10px; background: var(--orange-soft); font-size: 13px; }
+.taps b { color: var(--orange); }
+
+/* 부모님 방 */
+.room { border-left: 1px solid var(--border); padding-left: 24px; display: flex; flex-direction: column; gap: 10px; }
+.room .door { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.room .door .pin { width: 52px; height: 52px; font-size: 22px; background: var(--stone); box-shadow: none; }
+.room .door p { margin: 0; font-size: 12.5px; color: var(--text2); }
+.room .door h2 { margin: 0; font-size: 16px; }
+
+.reason { margin-top: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 22px; }
+.reason h3 { margin: 0 0 8px; font-size: 15px; }
+.reason p { margin: 0 0 6px; font-size: 14px; }
+.reason p:last-child { margin-bottom: 0; }
+
+.decision { margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.decision > div { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; font-size: 13px; }
+.decision h4 { margin: 0 0 6px; font-size: 14px; }
+.decision ul { margin: 0; padding-left: 18px; }
+.decision li { margin: 2px 0; }
+.note { margin-top: 12px; font-size: 12px; color: var(--text2); }
+
+@media (max-width: 900px) {
+  .map { grid-template-columns: 1fr; }
+  .room { border-left: 0; border-top: 1px solid var(--border); padding: 20px 0 0; }
+  .road { display: none; }
+  .stops { grid-template-columns: 1fr; }
+  .stop { align-items: stretch; }
+  .stop .pin { align-self: center; }
+  .decision { grid-template-columns: 1fr; }
+}
+
+/* 이용 흐름도 */
+:root { --red: #d63b2f; --red-soft: #fde8e6; --amber: #b7791f; --amber-soft: #fdf3dc; }
+@media (prefers-color-scheme: dark) { :root { --red: #f06a5e; --red-soft: #3a1b18; --amber: #e0a84a; --amber-soft: #35290f; } }
+.journey { margin-top: 36px; }
+.journey > h2 { margin: 0 0 4px; font-size: 22px; letter-spacing: -0.02em; }
+.journey > p { margin: 0; color: var(--text2); }
+.jlegend { display: flex; flex-wrap: wrap; gap: 16px; margin: 14px 0 0; font-size: 13px; color: var(--text2); }
+.jlegend span { display: inline-flex; align-items: center; gap: 6px; }
+.jlegend i { display: inline-block; width: 26px; height: 16px; border-radius: 5px; }
+.jlegend .j-screen { background: var(--sea-soft); border: 2px solid var(--sea); }
+.jlegend .j-act { background: var(--stone-soft); border: 1px solid var(--border); border-radius: 999px; }
+.jlegend .j-dec { width: 14px; height: 14px; background: var(--amber); transform: rotate(45deg); border-radius: 2px; margin: 0 3px; }
+.jlegend .j-red { background: var(--red-soft); border: 2px solid var(--red); }
+.jlegend .j-nice { border: 2px dashed var(--text2); }
+
+.flow { margin-top: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 22px 20px; }
+.frow { display: grid; grid-template-columns: 1fr 300px 1fr; gap: 0 18px; align-items: start; }
+.fhead { font-size: 12px; font-weight: 700; color: var(--text2); text-align: center; padding-bottom: 10px; }
+.fmain { display: flex; flex-direction: column; align-items: center; }
+.fmain .arrow { width: 2px; height: 26px; background: var(--text2); position: relative; margin: 2px 0; }
+.fmain .arrow::after { content: ""; position: absolute; left: -5px; bottom: -2px; border: 6px solid transparent; border-top-color: var(--text2); border-bottom: 0; }
+.fmain .arrow span { position: absolute; left: 10px; top: 4px; font-size: 11.5px; color: var(--text2); white-space: nowrap; }
+
+.node { width: 100%; border-radius: 12px; padding: 10px 12px; font-size: 13px; text-align: center; position: relative; }
+.node b { display: block; font-size: 14px; }
+.node .who { display: inline-block; font-size: 11px; font-weight: 700; color: var(--text2); margin-bottom: 2px; }
+.node.screen { background: var(--sea-soft); border: 2px solid var(--sea); }
+.node.act { background: var(--stone-soft); border: 1px solid var(--border); border-radius: 999px; }
+.node.endpt { background: var(--orange); color: #fff; border-radius: 999px; }
+.node.endpt .who { color: #fff; opacity: 0.85; }
+.node.dec { background: var(--amber-soft); border: 2px solid var(--amber); border-radius: 6px; }
+.node.dec::before { content: "◆ 선택"; display: block; font-size: 11px; font-weight: 700; color: var(--amber); }
+.node.nice { background: var(--surface); border: 2px dashed var(--text2); }
+.node.risk { box-shadow: 0 0 0 3px var(--red); }
+.rnum { position: absolute; top: -10px; right: -10px; width: 24px; height: 24px; border-radius: 50%; background: var(--red); color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.subs { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
+.subs span { font-size: 11.5px; padding: 1px 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--sea); }
+.subs span.n { border: 1px dashed var(--text2); color: var(--text2); }
+
+.fside { padding-top: 6px; }
+.branch { display: flex; align-items: flex-start; gap: 8px; }
+.branch .lab { flex: none; font-size: 12px; font-weight: 700; color: var(--amber); padding-top: 9px; white-space: nowrap; }
+.branch .lab::before { content: "──▶ "; color: var(--text2); font-weight: 400; letter-spacing: -2px; }
+.bstack { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.bstack .node { text-align: left; }
+.back { font-size: 11.5px; color: var(--text2); padding-left: 4px; }
+
+.rnote { border: 2px solid var(--red); background: var(--red-soft); border-radius: 12px; padding: 9px 11px; font-size: 12.5px; position: relative; margin-top: 4px; }
+.rnote b { color: var(--red); display: block; font-size: 13px; }
+.rnote .fix { margin-top: 4px; color: var(--text); }
+.rnote .fix::before { content: "→ 이렇게: "; font-weight: 700; color: var(--text2); }
+.rnote .num { display: inline-flex; width: 20px; height: 20px; border-radius: 50%; background: var(--red); color: #fff; font-size: 11px; font-weight: 700; align-items: center; justify-content: center; margin-right: 4px; vertical-align: 1px; }
+
+.jsum { margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.jsum > div { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; font-size: 13px; }
+.jsum h4 { margin: 0 0 6px; font-size: 14px; }
+.jsum ol, .jsum ul { margin: 0; padding-left: 20px; }
+.jsum li { margin: 2px 0; }
+
+@media (max-width: 900px) {
+  .frow { grid-template-columns: 1fr; gap: 6px; }
+  .fhead { display: none; }
+  .frow .fnote { order: 3; }
+  .frow .fside { order: 2; padding-left: 20px; }
+  .jsum { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>소도리할망 메뉴 구조도 (최종안)</h1>
+    <p>A안 ‘할망 이야기 올레’ + B안의 ‘할망한테 묻기’ 단추 · 핵심 페르소나 김하은(초2 도윤이 엄마) 기준 · docs/기능목록.md의 ‘꼭 필요’ 기능 4개</p>
+    <div class="legend">
+      <span><i class="l-stop"></i>아이가 지나가는 화면 (길 위의 정거장)</span>
+      <span><i class="l-must"></i>꼭 필요 기능</span>
+      <span><i class="l-nice"></i>있으면 좋음 기능 (점선)</span>
+      <span><i class="l-base"></i>지금 시제품에 있는 것</span>
+    </div>
+  </header>
+
+  <section class="map" aria-label="메뉴 구조도">
+    <div class="trail">
+      <p class="trail-title">아이의 길 · <b>할망 이야기 올레</b> — 메뉴를 고르지 않고 길을 따라 한 방향으로 걸어가요</p>
+      <svg class="road" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M40 30 C 140 0, 200 60, 300 30 S 480 0, 560 30 S 760 60, 840 30 S 960 10, 990 30"/>
+        <path class="dash" d="M40 30 C 140 0, 200 60, 300 30 S 480 0, 560 30 S 760 60, 840 30 S 960 10, 990 30"/>
+      </svg>
+
+      <div class="stops">
+        <div class="stop">
+          <div class="pin start">🏠<small>시작</small></div>
+          <h2>할망 집</h2>
+          <p class="say">“ᄒᆞᆫ저 옵서!”<br>앱을 열면 바로 여기</p>
+        </div>
+
+        <div class="stop">
+          <div class="pin">📖<small>1</small></div>
+          <h2>이야기 고르기</h2>
+          <p class="say">그림 카드 한 장만 누르면 돼요</p>
+          <div class="feat base"><b>그림 카드 6편 <span class="tag base">지금 있음</span></b>산·바람·농사·나라·동물·바위를 글 대신 그림으로</div>
+          <div class="feat"><b>믿을 수 있는 이야기 표시 <span class="tag must">꼭 필요</span></b>카드마다 “1~2학년용 · 어르신 확인” 표시<div class="why">걱정 1위 ‘맞지 않는 내용’ 35%</div></div>
+        </div>
+
+        <div class="stop">
+          <div class="pin">🔊<small>2</small></div>
+          <h2>할망이 들려줘요</h2>
+          <p class="say">누르지 않아도 5분 동안 저절로</p>
+          <div class="feat"><b>5분 ‘들려주기’ 모드 <span class="tag must">꼭 필요</span></b>장면이 저절로 넘어가며 끝까지 소리로<div class="why">소리로 듣기 76% · 5분 이하 47%</div></div>
+          <div class="feat"><b>장면 그림 <span class="tag must">꼭 필요</span></b>장면마다 그림책 같은 그림<div class="why">원하는 기능 1위 47%</div></div>
+          <div class="feat"><b>진짜 어르신 목소리 <span class="tag must">꼭 필요</span></b>중요한 제주어만 어르신 녹음으로<div class="why">원하는 기능 2위 41%</div></div>
+          <div class="feat ask"><b>할망한테 묻기 <span class="tag from-b">B안에서</span> <span class="tag base">지금 있음</span></b>모르는 말이 나오면 단추 하나로 이야기를 멈추고, 할망이 쉬운 말과 소리로 풀어줘요<div><span class="btn">🙋 할망, 이게 무슨 말이야?</span></div></div>
+        </div>
+
+        <div class="stop">
+          <div class="pin">🌙<small>3</small></div>
+          <h2>오늘은 여기까지</h2>
+          <p class="say">“속았수다!” 하고 하루 한 편 마무리</p>
+          <div class="feat nice"><b>오늘의 제주어 <span class="tag nice">있으면 좋음</span></b>할머니께 써 볼 낱말 하나</div>
+          <div class="feat nice"><b>사용 시간 알림 <span class="tag nice">있으면 좋음</span></b>“오늘은 여기까지!” 하고 끝내기</div>
+        </div>
+      </div>
+
+      <div class="taps">👆 아이가 누르는 건 <b>할망 만나기 1번 + 그림 카드 2번</b>(듣고, 고르기), 그리고 궁금할 때만 <b>‘할망한테 묻기’</b> 단추. 나머지는 할망이 이끌어 가요. 메뉴는 1단계까지만, 뒤로 가기는 언제나 ‘할망 집’으로.</div>
+    </div>
+
+    <aside class="room" aria-label="부모님 방">
+      <div class="door">
+        <div class="pin">🔒</div>
+        <div><h2>부모님 방</h2><p>할망 집 구석의 작은 문 · 길게 눌러 들어가요</p></div>
+      </div>
+      <div class="feat"><b>믿을 수 있는 이야기 안내 <span class="tag must">꼭 필요</span></b>누가 내용과 제주어를 확인했는지 자세히<div class="why">틀린 제주어 걱정 22%</div></div>
+      <div class="feat nice"><b>학년별 시작 설정 <span class="tag nice">있으면 좋음</span></b>학년 → 길이·제주어 양</div>
+      <div class="feat nice"><b>하루 사용 시간 정하기 <span class="tag nice">있으면 좋음</span></b>사용 시간 알림과 연결</div>
+    </aside>
+  </section>
+
+  <section class="reason">
+    <h3>왜 이렇게 구성했나요?</h3>
+    <p><b>뼈대는 A안의 ‘길 하나’예요.</b> 글 읽기가 서툰 도윤이(초2)는 그림 카드 한 번만 누르고, 나머지는 할망이 이야기책처럼 이끌어요 (소리로 듣기 76%, 5분 이하 47%). 지금 시제품과 순서가 같아 발표(12/23)까지 만들기 쉽고, 인터넷이 끊겨도 돌아가요.</p>
+    <p><b>B안에서는 ‘끼어들 수 있는 할망’만 가져왔어요.</b> 정해진 길이라도 모르는 말이 나오면 ‘할망한테 묻기’ 단추로 멈추고 물어볼 수 있어요. 음성 인식 없이 단추 하나라서 어렵지 않고, AI 할망이 아이에게 맞춰 답하는 모습도 보여 줄 수 있어요.</p>
+  </section>
+
+  <section class="decision" aria-label="합친 결과">
+    <div>
+      <h4>A안에서 가져온 것</h4>
+      <ul>
+        <li>할망 집 → 고르기 → 들려줘요 → 마무리, 한 방향 길</li>
+        <li>그림 카드 한 번으로 시작, 5분 저절로 듣기</li>
+        <li>아이 길과 부모님 방 나누기</li>
+        <li>올레길 그림 모양</li>
+      </ul>
+    </div>
+    <div>
+      <h4>B안에서 가져온 것 · 미룬 것</h4>
+      <ul>
+        <li><b>가져옴:</b> ‘할망한테 묻기’ 단추 (‘할망이 들려줘요’ 화면)</li>
+        <li><b>미룸:</b> 말로 부르기(음성 인식) — 8살 아이 말소리 인식이 어려워 발표 뒤에 시험</li>
+        <li><b>미룸:</b> 할망이 먼저 말 거는 대화 화면 — AI 요금과 내용 관리 부담</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="journey" aria-label="이용 흐름도">
+    <h2>이용 흐름도 · 김하은과 도윤이의 하루 한 편</h2>
+    <p>평일 밤 9시, 침대에서. 엄마가 앱을 열어 도윤이(초2)가 5분 이야기를 다 듣고 잠들기까지 (페르소나의 ‘서비스를 쓰는 순간’)</p>
+    <div class="jlegend">
+      <span><i class="j-act"></i>사람이 하는 일 (👩 엄마 · 👦 도윤)</span>
+      <span><i class="j-screen"></i>화면</span>
+      <span><i class="j-dec"></i>선택 지점</span>
+      <span><i class="j-red"></i>헤맬 만한 지점 (빨강)</span>
+      <span><i class="j-nice"></i>있으면 좋음 기능</span>
+    </div>
+
+    <div class="flow">
+      <div class="frow">
+        <div class="fhead">⚠ 헤맬 만한 지점</div>
+        <div class="fhead">기본 흐름</div>
+        <div class="fhead">갈림길</div>
+      </div>
+
+      <!-- 1 시작 -->
+      <div class="frow">
+        <div class="fnote"></div>
+        <div class="fmain">
+          <div class="node endpt"><span class="who">시작</span><b>🌙 “엄마, 할망 이야기 들려줘”</b></div>
+          <div class="arrow"></div>
+        </div>
+        <div class="fside"></div>
+      </div>
+
+      <!-- 2 앱 열기 -->
+      <div class="frow">
+        <div class="fnote">
+          <div class="rnote"><b><span class="num">1</span>소도리할망을 어디서 다시 여나요?</b>앱 설치가 아닌 웹사이트라서, 어제 연 주소를 다시 찾느라 헤매요.<div class="fix">처음 쓸 때 “휴대폰 홈 화면에 할망 추가” 안내</div></div>
+        </div>
+        <div class="fmain">
+          <div class="node act risk"><span class="rnum">1</span><span class="who">👩 엄마</span><b>휴대폰에서 소도리할망 열기</b></div>
+          <div class="arrow"></div>
+        </div>
+        <div class="fside"></div>
+      </div>
+
+      <!-- 3 할망 집 -->
+      <div class="frow">
+        <div class="fnote">
+          <div class="rnote"><b><span class="num">2</span>할망 목소리가 안 나와요</b>휴대폰 인터넷 창은 화면을 한 번 누르기 전에는 소리를 막아요. “ᄒᆞᆫ저 옵서!”가 들리지 않아 고장 난 줄 알 수 있어요.<div class="fix">첫 화면에 큰 “할망 만나기” 단추 하나 → 누르면 인사 소리 시작</div></div>
+        </div>
+        <div class="fmain">
+          <div class="node screen risk"><span class="rnum">2</span><span class="who">화면</span><b>🏠 할망 집</b>할망 그림 + “ᄒᆞᆫ저 옵서!” 인사</div>
+          <div class="arrow"></div>
+        </div>
+        <div class="fside"></div>
+      </div>
+
+      <!-- 4 고르기 -->
+      <div class="frow">
+        <div class="fnote">
+          <div class="rnote"><b><span class="num">3</span>어떤 카드를 눌러야 할지 몰라요</b>도윤이는 글을 잘 못 읽어서 ‘산·바람·농사’ 같은 낱말만으로는 무슨 이야기인지 몰라요.<div class="fix">카드를 누르면 할망이 먼저 “거인 할망이 섬을 만든 이야기란다” 하고 읽어 주고, 한 번 더 누르면 시작</div></div>
+        </div>
+        <div class="fmain">
+          <div class="node dec risk"><span class="rnum">3</span><span class="who">👦 도윤</span><b>📖 어떤 이야기를 들을까?</b><div class="subs"><span>그림 카드 6장</span><span>아무거나</span></div><div class="subs"><span>믿을 수 있는 이야기 표시</span></div></div>
+          <div class="arrow"><span>카드 한 장 누르기</span></div>
+        </div>
+        <div class="fside"></div>
+      </div>
+
+      <!-- 5 들려줘요 -->
+      <div class="frow">
+        <div class="fnote"></div>
+        <div class="fmain">
+          <div class="node screen"><span class="who">화면</span><b>🔊 할망이 들려줘요</b>5분 동안 장면이 저절로 넘어가요<div class="subs"><span>5분 들려주기</span><span>장면 그림</span><span>어르신 목소리</span></div></div>
+          <div class="arrow"></div>
+        </div>
+        <div class="fside"></div>
+      </div>
+
+      <!-- 6 모르는 말 -->
+      <div class="frow">
+        <div class="fnote">
+          <div class="rnote"><b><span class="num">4</span>어떤 말을 물어볼지 말할 수가 없어요</b>도윤이는 모르는 말을 글로 쓰지도, 정확히 말하지도 못해요. 물어본 뒤 이야기로 돌아가는 법도 헷갈려요.<div class="fix">단추를 누르면 할망이 <i>방금 나온 제주어</i>를 골라 풀어주고, 끝나면 이야기가 저절로 이어지기</div></div>
+        </div>
+        <div class="fmain">
+          <div class="node dec risk"><span class="rnum">4</span><span class="who">👦 도윤</span><b>모르는 말이 나왔나?</b></div>
+          <div class="arrow"><span>아니오 · 계속 듣기</span></div>
+        </div>
+        <div class="fside">
+          <div class="branch">
+            <span class="lab">예</span>
+            <div class="bstack">
+              <div class="node act"><span class="who">👦 도윤</span><b>🙋 할망한테 묻기 단추</b></div>
+              <div class="node screen"><b>할망이 쉬운 말과 소리로 풀어줘요</b>“ᄇᆞ름은 ‘바람’이란다”</div>
+              <div class="back">↩ 이야기로 돌아가 이어 듣기</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7 끝까지 -->
+      <div class="frow">
+        <div class="fnote">
+          <div class="rnote"><b><span class="num">5</span>잠들어서 못 들은 이야기가 처음부터 나와요</b>내일 다시 열면 같은 이야기를 처음부터 들어야 해서 지루해해요.<div class="fix">멈춘 장면을 기억했다가 “어제 이야기 이어서 들을까?” 하고 묻기</div></div>
+        </div>
+        <div class="fmain">
+          <div class="node dec risk"><span class="rnum">5</span><span class="who">👦 도윤</span><b>끝까지 들었나?</b></div>
+          <div class="arrow"><span>예</span></div>
+        </div>
+        <div class="fside">
+          <div class="branch">
+            <span class="lab">아니오 · 잠들었어요</span>
+            <div class="bstack">
+              <div class="node act"><span class="who">👩 엄마</span><b>화면 끄기</b></div>
+              <div class="back">↩ 내일 열면 멈춘 곳부터</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8 마무리 -->
+      <div class="frow">
+        <div class="fnote"></div>
+        <div class="fmain">
+          <div class="node screen"><span class="who">화면</span><b>🌙 오늘은 여기까지</b>할망이 “속았수다!” 하고 칭찬해요<div class="subs"><span class="n">오늘의 제주어</span><span class="n">사용 시간 알림</span></div></div>
+          <div class="arrow"></div>
+        </div>
+        <div class="fside"></div>
+      </div>
+
+      <!-- 9 한 편 더 -->
+      <div class="frow">
+        <div class="fnote">
+          <div class="rnote"><b><span class="num">6</span>“한 편 더!” 조르면 끝내기 어려워요</b>끝 화면에 다음 이야기 추천이 바로 보이면 아이가 계속 누르고, 엄마는 화면 시간이 걱정돼요 (1~2학년 걱정 2위 29%).<div class="fix">밤에는 다음 이야기 추천 대신 할망이 “내일 또 오라, 잘 자라” 하고 마무리</div></div>
+        </div>
+        <div class="fmain">
+          <div class="node dec risk"><span class="rnum">6</span><span class="who">👦 도윤</span><b>한 편 더 들을까?</b></div>
+          <div class="arrow"><span>아니오</span></div>
+        </div>
+        <div class="fside">
+          <div class="branch">
+            <span class="lab">“한 편 더!”</span>
+            <div class="bstack">
+              <div class="node nice"><b>사용 시간 알림</b>정한 시간이 남았으면 📖 이야기 고르기로, 지났으면 “내일 또 오라”</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10 끝 -->
+      <div class="frow">
+        <div class="fnote"></div>
+        <div class="fmain">
+          <div class="node endpt"><span class="who">끝 · 원하는 일을 마쳤어요</span><b>😴 5분 이야기 듣고 잠들기</b></div>
+        </div>
+        <div class="fside">
+          <div class="branch">
+            <span class="lab">다음 날</span>
+            <div class="bstack">
+              <div class="node nice"><b>오늘의 제주어</b>할머니 댁에서 배운 낱말 하나 써 보기</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="jsum">
+      <div>
+        <h4>한 번 이용에 누르는 횟수</h4>
+        <ul>
+          <li><b>엄마:</b> 앱 열기 1번 (+ 잠들면 화면 끄기)</li>
+          <li><b>도윤:</b> 할망 만나기 1번 → 카드 2번(듣고 고르기) = <b>3번</b>, 궁금할 때만 묻기 단추</li>        </ul>
+      </div>
+      <div>
+        <h4>먼저 고칠 헤맬 지점</h4>
+        <ol>
+          <li><b>② 소리 막힘</b> — 첫 화면에서 막히면 아예 시작을 못 해요. ‘할망 만나기’ 단추 하나로 쉽게 풀려요</li>
+          <li><b>③ 카드 고르기</b> — 글을 못 읽는 아이에게 가장 큰 벽이에요</li>
+          <li><b>④ 할망한테 묻기</b> — 새로 넣는 단추라 처음부터 ‘방금 나온 말’을 풀도록 만들어요</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <p class="note">※ 이용 흐름도의 빨간 지점은 아직 아이가 직접 써 보기 전에 예상한 것이에요. 12월 21일 아이 1~2명에게 써 보게 할 때 이 지점들을 꼭 확인하세요. ‘할망한테 묻기’는 지금 시제품의 ‘할망한테 묻기’ 칸(글로 묻기)을 단추 하나로 바꾸는 것이에요. 단추 이름 “할망, 이게 무슨 말이야?”는 예시예요. 시제품의 단어 퀴즈와 ‘AI 할망의 생각’ 칸은 이번 ‘꼭 필요’ 목록이 아니라서 그림에서 뺐어요. 숫자는 1~2학년 부모님 17명 기준이고(‘틀린 제주어’ 22%만 전체 50명 기준), 시험용 가짜 응답에서 나왔어요.</p>
+</main>
+</body>
+</html>

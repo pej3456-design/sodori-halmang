@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>소도리할망</title>
-<meta name="claude:search" content="AI 할망이 제주 옛이야기를 제주어와 표준어로 섞어 들려주는 어린이용 이야기 앱입니다. 아이가 듣고 싶은 이야기를 고르면 할망이 이야기를 찾고, 제주어를 얼마나 섞을지 판단해 장면별로 들려준 뒤 단어 퀴즈를 냅니다. 바다와 한라산 그림 아래 큰 글씨 이야기 카드와 할망의 생각 기록이 보입니다. 제주어 학습, 설화 이야기꾼, 동화 챗봇.">
+<meta name="claude:search" content="AI 할망이 제주 옛이야기를 제주어와 표준어로 섞어 들려주는 어린이용 이야기 앱입니다. 아이가 그림 카드를 고르면 할망이 이야기를 찾고, 제주어를 얼마나 섞을지 판단해 5분 동안 장면을 저절로 넘기며 소리로 들려줍니다. 모르는 말은 단추 하나로 물어볼 수 있고, 멈춘 이야기는 다음에 이어 듣습니다. 바다와 한라산 그림 아래 큰 그림 카드와 할망의 생각 기록이 보입니다. 제주어 학습, 설화 이야기꾼, 동화 챗봇.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
@@ -84,6 +84,34 @@ form.row input{flex:1 1 220px;font-size:16px;padding:10px 14px;border-radius:14p
 .spin{color:var(--mute)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:min(92vw,560px);background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;font-size:15px;z-index:9}
 footer{color:var(--mute);font-size:14px;padding:0 20px 32px;max-width:1240px;margin:0 auto}
+/* 할망 만나기 (소리 켜기) */
+.meet{text-align:center;padding:40px 24px}
+.meet h2{margin-bottom:20px}
+.huge{font-family:Jua,sans-serif;font-size:30px;padding:18px 44px;border-radius:999px;min-height:76px}
+.meet .spin{margin:16px 0 0}
+/* 카드 고르기 */
+.chip.sel{border-color:var(--tan);box-shadow:0 0 0 3px var(--tan)}
+.chip .pick{display:block;font-size:30px;line-height:1.2;margin-bottom:4px}
+.trust{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.trust i{font-style:normal;font-size:12px;line-height:1.5;padding:0 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute);background:var(--card)}
+.trust i.ok{color:var(--good);border-color:var(--good)}
+.howto{margin:-6px 0 14px;color:var(--mute)}
+.banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--tansoft);border:2px solid var(--tan);border-radius:16px;padding:12px 16px;margin-bottom:16px}
+.banner p{margin:0;flex:1 1 260px}
+.banner.tipbox{background:var(--bg);border:1px dashed var(--line);font-size:15px}
+details.more{margin-top:6px}
+details.more summary{cursor:pointer;color:var(--mute);font-size:15px;padding:6px 0}
+/* 장면 그림 · 들려주기 */
+.pic{font-size:clamp(48px,9vw,80px);text-align:center;background:var(--tansoft);border-radius:18px;padding:16px 8px 8px;margin-bottom:14px;letter-spacing:.08em;line-height:1.25}
+.pic small{display:block;font:12px "Gowun Dodum",sans-serif;letter-spacing:0;color:var(--mute);margin-top:6px}
+.askbig{width:100%;background:var(--tan);color:#2a1300;font-family:Jua,sans-serif;font-size:22px;min-height:60px;border-radius:999px;margin-bottom:10px}
+.ansbox{background:var(--tansoft);border-radius:14px;padding:12px 16px;font-size:19px;margin:0 0 12px}
+.ansbox b{color:var(--tanink)}
+.night{font-family:Jua,sans-serif;font-size:24px;color:var(--tanink);margin:14px 0}
+footer details{margin-top:6px}
+footer summary{cursor:pointer}
+footer ul{margin:6px 0 0;padding-left:20px}
+@media(max-width:860px){.art{max-height:210px;object-fit:cover;object-position:50% 45%}.hero-in{padding-top:18px;padding-bottom:18px;gap:14px}}
 @media(max-width:860px){.app.split{grid-template-columns:minmax(0,1fr)}.hero-in{grid-template-columns:minmax(0,1fr)}.bubble{margin-bottom:8px}}
 @media(prefers-reduced-motion:no-preference){.chip,.opt{transition:border-color .15s}}
 </style>
@@ -104,15 +132,31 @@ footer{color:var(--mute);font-size:14px;padding:0 20px 32px;max-width:1240px;mar
   <div class="app" id="app">
     <div>
       <button class="ghost back" id="toHome" type="button" hidden><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v9.5h5v-5h3v5h5V10" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>처음 화면으로</span></button>
-      <section class="card" id="home">
+      <section class="card meet" id="meet">
+        <h2>할망이 기다리고 있어</h2>
+        <button class="go huge" id="meetBtn" type="button">👵 할망 만나기</button>
+        <p class="spin">누르면 할망 목소리가 나와요. 휴대폰 소리를 켜 주세요.</p>
+      </section>
+
+      <section class="card" id="home" hidden>
+        <div class="banner" id="resume" hidden>
+          <p id="resumeText"></p>
+          <div class="btns"><button class="go" id="resumeGo" type="button">이어 듣기</button><button class="ghost" id="resumeNo" type="button">새 이야기</button></div>
+        </div>
+        <div class="banner tipbox" id="homeTip" hidden>
+          <p>👩 <b>부모님께:</b> 인터넷 창 메뉴에서 ‘홈 화면에 추가’를 누르면 내일 할망을 바로 찾을 수 있어요.</p>
+          <button class="ghost" id="homeTipX" type="button">알겠어요</button>
+        </div>
         <h2>듣고 싶은 이야기를 골라 봐</h2>
+        <p class="howto">그림을 누르면 할망이 무슨 이야기인지 알려 줘. <b>한 번 더 누르면</b> 시작!</p>
         <div class="chips" id="chips"></div>
-        <form class="row" id="reqForm">
-          <label class="jua" for="req" style="flex:1 1 100%;font-size:19px">아니면 할망한테 말해 줘</label>
-          <input id="req" autocomplete="off" placeholder="예: 바다 이야기 들려줘">
-          <button class="go" type="submit">이야기 듣기</button>
-          <button class="ghost any" id="anyBtn" type="button" title="할망이 골라 주는 이야기">아무거나</button>
-        </form>
+        <details class="more">
+          <summary>글로 할망한테 말하기</summary>
+          <form class="row" id="reqForm">
+            <input id="req" autocomplete="off" placeholder="예: 바다 이야기 들려줘" aria-label="듣고 싶은 이야기">
+            <button class="go" type="submit">이야기 듣기</button>
+          </form>
+        </details>
         <div class="stats">
           <span>지금 제주어 <b id="lvl">20%</b></span>
           <span>배운 단어 <b id="learnedN">0</b>개</span>
@@ -123,11 +167,14 @@ footer{color:var(--mute);font-size:14px;padding:0 20px 32px;max-width:1240px;mar
 
       <section class="card" id="story" hidden>
         <div class="scene-head"><h2 id="taleTitle">이야기 준비 중</h2><div class="dots" id="dots"></div></div>
+        <div class="pic" id="pic" aria-hidden="true" hidden></div>
         <p class="scene" id="sceneText"></p>
         <div class="tip" id="tip" hidden></div>
+        <button class="askbig" id="askBtn" type="button">🙋 할망, 이게 무슨 말이야?</button>
+        <p class="ansbox" id="askAns" hidden></p>
         <div class="nav">
           <button class="ghost" id="prev" type="button">이전</button>
-          <button class="ghost speak" id="speak" type="button" hidden><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a4.5 4.5 0 0 1 0 7M18.5 6a8 8 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>소리로 듣기</span></button>
+          <button class="ghost speak" id="play" type="button"><span>⏸ 잠깐 멈춤</span></button>
           <button class="go" id="next" type="button">다음</button>
         </div>
         <div class="voice" id="voiceRow" hidden>
@@ -140,12 +187,14 @@ footer{color:var(--mute);font-size:14px;padding:0 20px 32px;max-width:1240px;mar
           </div>
           <p class="spin" id="voiceNote" style="flex:1 1 100%;margin:0;font-size:14px" hidden>Claude 목소리는 이 화면에서 쓸 수 없어서, 이 기기에 있는 목소리만 보여요.</p>
         </div>
-        <form class="row ask" id="qForm">
-          <label class="jua" for="qIn" style="flex:1 1 100%;font-size:18px">모르는 말이 있으면 물어봐</label>
-          <input id="qIn" autocomplete="off" placeholder="예: 바당이 무슨 말이야?">
-          <button class="ghost" type="submit">할망한테 묻기</button>
-        </form>
-        <p class="ans" id="qAns"></p>
+        <details class="more ask">
+          <summary>글로 할망한테 물어보기</summary>
+          <form class="row" id="qForm">
+            <input id="qIn" autocomplete="off" placeholder="예: 바당이 무슨 말이야?" aria-label="할망한테 물어볼 말">
+            <button class="ghost" type="submit">할망한테 묻기</button>
+          </form>
+          <p class="ans" id="qAns"></p>
+        </details>
       </section>
 
       <section class="card" id="quiz" hidden>
@@ -160,6 +209,7 @@ footer{color:var(--mute);font-size:14px;padding:0 20px 32px;max-width:1240px;mar
         <h2 class="big">속았수다!</h2>
         <p style="margin:4px 0 0;color:var(--mute)">'수고했다'는 뜻이야</p>
         <p class="score" id="score"></p>
+        <p class="night" id="night" hidden></p>
         <p id="decide"></p>
         <h3 class="jua" style="font-size:20px;margin-top:18px">오늘 만난 제주어</h3>
         <div class="words" id="todayWords"></div>
@@ -175,7 +225,19 @@ footer{color:var(--mute);font-size:14px;padding:0 20px 32px;max-width:1240px;mar
   </div>
 </main>
 <div class="toast" id="snd" role="status" hidden></div>
-<footer>제주어 표현과 이야기는 제주어 화자의 검수 전 예시입니다. 학습 기록은 이 계정에서만 볼 수 있어요.</footer>
+<footer>
+  제주어 표현과 이야기는 제주어 화자의 검수 전 예시입니다. 학습 기록은 이 계정에서만 볼 수 있어요.
+  <details>
+    <summary>👩 부모님께 · 이 이야기는 어떻게 만들었나요?</summary>
+    <ul>
+      <li>제주 옛이야기 6편을 어린이 눈높이로 다시 썼어요. AI 할망은 이 6편 안에서만 이야기를 골라요.</li>
+      <li>제주어는 제주학연구센터 《찾아보카 제주어 기본어휘》 초급 단어에서만 골라요. AI가 이야기를 다시 쓸 때도 이 사전 단어만 쓰게 했어요.</li>
+      <li>아직 제주어를 잘 아는 분의 확인(검수)은 받기 전이에요. 확인을 받으면 이야기 카드에 표시할게요.</li>
+      <li>중요한 제주어는 제주 어르신 목소리로 녹음해 들려줄 예정이에요. 지금은 기기 목소리로 읽어요.</li>
+      <li>장면 그림은 지금 임시 그림이에요.</li>
+    </ul>
+  </details>
+</footer>
 
 <script>
 {
@@ -232,6 +294,19 @@ const TALES=[
    '할머니는 [[매날|매일]] 바닷가 바위에 올라가 "[[하르방|할아버지]], [[ᄒᆞᆫ저 옵서|어서 오세요]]!" 하고 불렀어. [[ᄃᆞᆯ|달]]이 뜨고 [[벨|별]]이 떠도 [[ᄒᆞᆫ꼼|조금]]도 쉬지 않고 기다렸지.',
    '그렇게 기다리던 할머니는 그 자리에서 커다란 바위가 되었대. [[사름|사람]]들은 이 바위를 할망바위, 또 바다에 홀로 우뚝 서 있다고 외돌개라고 불러. 지금도 외돌개는 [[바당|바다]]를 바라보며 할아버지를 기다리고 있단다.']}
 ];
+// 장면 그림: 진짜 그림이 준비될 때까지 쓰는 임시 그림이에요. (이야기 id → 장면마다 하나)
+const PICS={
+ seolmundae:['👵🌊🏝️','👗⛰️','⛰️⛰️⛰️','🧵🌉❓'],
+ yeongdeung:['🌬️👵🌊','🐚🌿🐟','🤿🙌🎉','👋🌊🐠'],
+ jacheongbi:['👧📚','👧👦🏫','👧☁️🏯','🌾🌾🌾'],
+ samseonghyeol:['🕳️🕳️🕳️','🏹🌲','📦🌊👸','🌾🐄🐴'],
+ baengnokdam:['⛰️💧🦌','☁️🦌🦌','🦌💧🌙⭐','⛰️🦌'],
+ oedolgae:['🏘️👵👴','🌊🌬️⛵','👵🪨🌙','🪨🌊']};
+// 어르신 목소리: 녹음 파일이 생기면 '제주어':'파일 주소'로 적어 주세요. 적힌 단어는 기기 목소리 대신 녹음으로 들려줘요.
+const ELDER={};
+// 밤(저녁 8시~새벽 6시)에는 다음 이야기를 권하지 않고 "내일 또 오라" 하고 마무리해요. 주소 끝에 ?night 또는 ?day를 붙이면 시험해 볼 수 있어요.
+const QS=new URLSearchParams(location.search);
+const isNight=()=>QS.has('night')||(!QS.has('day')&&((h=>h>=20||h<6)(new Date().getHours())));
 const LV=[20,40,60,80];
 const MK=/\[\[([^|\]]+)\|([^\]]+)\]\]/g;
 const $=s=>document.querySelector(s);
@@ -242,7 +317,7 @@ let store=null,sample=null,tts=null,cur=null,quiz=null,busy=false;
 const norm=r=>({level:LV.includes(r.level)?r.level:20,learned:[...(r.learned||[])],review:[...(r.review||[])],wrong:{...(r.wrong||{})},heard:[...(r.heard||[])]});
 function stats(){$('#lvl').textContent=rec.level+'%';$('#learnedN').textContent=rec.learned.length;$('#reviewN').textContent=rec.review.length;$('#heardN').textContent=rec.heard.length}
 function save(){try{localStorage.setItem('halmang-rec',JSON.stringify(rec))}catch(e){}if(store)store.set(JSON.parse(JSON.stringify(rec))).catch(()=>{});stats()}
-function show(id){for(const s of ['home','story','quiz','result'])$('#'+s).hidden=s!==id;const on=id!=='home';$('#toHome').hidden=!on;$('#mind').hidden=!on;$('#app').classList.toggle('split',on);window.scrollTo({top:on?$('#app').offsetTop-12:0})}
+function show(id){for(const s of ['meet','home','story','quiz','result'])$('#'+s).hidden=s!==id;const on=id!=='home'&&id!=='meet';$('#toHome').hidden=!on;$('#mind').hidden=!on;$('#app').classList.toggle('split',on);window.scrollTo({top:on?$('#app').offsetTop-12:0})}
 function log(stage,text){const li=el('li');const t=el('span','tag',stage);t.dataset.s=stage;li.append(t,el('span','',text));$('#log').append(li)}
 
 const marks=s=>[...s.matchAll(MK)].map(m=>({j:m[1].trim(),s:m[2].trim()}));
@@ -307,18 +382,16 @@ async function askClaude(q){
 
 let runId=0;
 function goHome(){
-  runId++;busy=false;sayId++;
-  try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}
-  try{tts&&tts.stop()}catch(e){}
-  show('home');stats();
+  runId++;busy=false;stopPlay();
+  show('home');stats();homeExtras();
 }
 $('#toHome').addEventListener('click',goHome);
 async function start(q,forced){
   if(busy)return;busy=true;const my=++runId;q=(q||'').trim()||'아무 이야기나';
   $('#log').textContent='';show('story');
-  $('#taleTitle').textContent='이야기 준비 중';$('#dots').textContent='';$('#tip').hidden=true;$('#qAns').textContent='';
+  $('#taleTitle').textContent='이야기 준비 중';$('#dots').textContent='';$('#tip').hidden=true;$('#qAns').textContent='';$('#askAns').hidden=true;$('#pic').hidden=true;
   $('#sceneText').textContent='할망이 이야기를 찾고 있어. ᄒᆞᆫ꼼만 기다려 줘…';$('#sceneText').classList.add('spin');
-  for(const b of ['#prev','#next','#speak'])$(b).disabled=true;
+  for(const b of ['#prev','#next','#play','#askBtn'])$(b).disabled=true;
   log('찾기',`"${q}" 요청을 들었어요`);
   let res=null;
   if(sample){try{res=await askClaude(forced?`${forced.title} 이야기`:q)}catch(e){log('찾기','AI 연결이 잠시 안 돼서, 준비해 둔 이야기로 들려줄게요')}}
@@ -326,8 +399,19 @@ async function start(q,forced){
   if(!res)res=localRun(q,forced);
   cur={...res,i:0,used:new Set()};
   $('#sceneText').classList.remove('spin');$('#taleTitle').textContent=cur.tale.title;
-  log('들려주기',`"${cur.tale.title}" 이야기를 ${cur.scenes.length}장면으로 들려줄게요`);
-  scene();busy=false;
+  log('들려주기',`"${cur.tale.title}" 이야기를 ${cur.scenes.length}장면으로 저절로 넘기며 들려줄게요`);
+  scene();busy=false;auto=true;playScene();
+}
+// 지난번에 멈춘 장면부터 이어서 들려줘요
+function resumeStory(r){
+  const t=TALES.find(x=>x.id===r.id);if(!t||busy)return;runId++;
+  $('#log').textContent='';show('story');$('#qAns').textContent='';$('#askAns').hidden=true;$('#sceneText').classList.remove('spin');
+  const sc=Array.isArray(r.scenes)&&r.scenes.length?r.scenes:t.scenes;
+  cur={tale:t,scenes:sc,chosen:new Set(r.chosen||[]),i:Math.max(0,Math.min(r.i||0,sc.length-1)),used:new Set()};
+  $('#taleTitle').textContent=t.title;
+  log('기억하기',`지난번에 "${t.title}" ${cur.i+1}번째 장면에서 멈춘 걸 기억했어요`);
+  log('들려주기','멈춘 장면부터 이어서 들려줄게요');
+  scene();auto=true;playScene();
 }
 
 function plain(str){return str.replace(MK,(m,j,s)=>cur.chosen.has(j.trim())&&W[j.trim()]?j.trim():s.trim())}
@@ -340,8 +424,32 @@ function scene(){
   }
   box.append(str.slice(last));
   $('#dots').textContent='';cur.scenes.forEach((_,k)=>{const d=el('i');if(k<=cur.i)d.className='on';$('#dots').append(d)});
-  $('#prev').disabled=cur.i===0;$('#next').disabled=false;$('#speak').disabled=false;
-  $('#next').textContent=cur.i===cur.scenes.length-1?'퀴즈 풀기':'다음';$('#tip').hidden=true;
+  $('#prev').disabled=cur.i===0;$('#next').disabled=false;$('#play').disabled=false;$('#askBtn').disabled=false;
+  $('#next').textContent=cur.i===cur.scenes.length-1?'다 들었어':'다음';$('#tip').hidden=true;$('#askAns').hidden=true;
+  const ps=PICS[cur.tale.id]||[],pic=$('#pic');pic.textContent=ps[cur.i]||ps[ps.length-1]||'';pic.append(el('small','','임시 그림'));pic.hidden=!ps.length;
+  saveResume();
+}
+// 듣던 이야기를 기억해 두면, 잠들어서 못 들은 이야기를 다음에 멈춘 곳부터 이어 들을 수 있어요
+function saveResume(){try{if(cur&&!cur.done)localStorage.setItem('halmang-resume',JSON.stringify({id:cur.tale.id,i:cur.i,scenes:cur.scenes,chosen:[...cur.chosen]}))}catch(e){}}
+function clearResume(){try{localStorage.removeItem('halmang-resume')}catch(e){}}
+function readResume(){try{const r=JSON.parse(localStorage.getItem('halmang-resume')||'null');return r&&TALES.some(t=>t.id===r.id)?r:null}catch(e){return null}}
+
+// 5분 들려주기: 버튼을 누르지 않아도 장면을 소리로 읽고 저절로 다음 장면으로 넘어가요
+let auto=true,playId=0;
+const wait=ms=>new Promise(ok=>setTimeout(ok,ms));
+function stopSpeech(){sayId++;try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}try{tts&&tts.stop()}catch(e){}}
+function playUI(){$('#play span').textContent=auto?'⏸ 잠깐 멈춤':'▶ 이어 듣기'}
+function stopPlay(){playId++;stopSpeech()}
+function pausePlay(){auto=false;stopPlay();playUI()}
+async function playScene(){
+  if(!cur||!auto)return;const my=++playId;playUI();
+  const text=plain(cur.scenes[cur.i]);
+  const ok=await say(text);
+  while(my===playId&&ttsState==='speaking')await wait(200); // Claude 목소리가 다 읽을 때까지 기다려요
+  if(my!==playId)return;
+  await wait(ok?1200:Math.max(3000,text.length*150)); // 소리가 안 나면 글을 읽을 시간만큼 기다려요
+  if(my!==playId||!auto)return;
+  if(cur.i<cur.scenes.length-1){cur.i++;scene();playScene()}else endStory();
 }
 let sayId=0,ttsState='idle',vpref='rounded';
 try{vpref=localStorage.getItem('halmang-voice')||'rounded'}catch(e){}
@@ -380,23 +488,43 @@ async function say(text){
   const id=++sayId;note('');let why='';
   if(tts&&!vpref.startsWith('dev')){
     try{try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}
-      await Promise.race([tts.speak(text,{language:'ko',voice:vpref,rate:0.85}),new Promise((_,no)=>setTimeout(()=>{if(ttsState==='idle')no({code:'응답 없음'})},6000))]);return}
-    catch(e){if(id!==sayId||(e&&e.code)==='viewer_stopped')return;why='Claude 목소리: '+((e&&e.code)||'알 수 없음');try{tts.stop()}catch(x){}}
+      await Promise.race([tts.speak(text,{language:'ko',voice:vpref,rate:0.85}),new Promise((_,no)=>setTimeout(()=>{if(ttsState==='idle')no({code:'응답 없음'})},6000))]);return true}
+    catch(e){if(id!==sayId||(e&&e.code)==='viewer_stopped')return false;why='Claude 목소리: '+((e&&e.code)||'알 수 없음');try{tts.stop()}catch(x){}}
   }
-  try{await deviceSay(text);if(id===sayId&&why)note('Claude 목소리가 안 돼서 기기 목소리로 읽었어. ('+why+')')}
-  catch(e){if(id===sayId)note('소리를 낼 수 없었어. 기기 소리가 켜져 있는지 확인해 줘. ('+[why,'기기 목소리: '+((e&&e.code)||'알 수 없음')].filter(Boolean).join(' / ')+')')}
+  try{await deviceSay(text);if(id===sayId&&why)note('Claude 목소리가 안 돼서 기기 목소리로 읽었어. ('+why+')');return true}
+  catch(e){if(id===sayId)note('소리를 낼 수 없었어. 기기 소리가 켜져 있는지 확인해 줘. ('+[why,'기기 목소리: '+((e&&e.code)||'알 수 없음')].filter(Boolean).join(' / ')+')');return false}
+}
+// 어르신 녹음이 있는 단어는 녹음을, 없으면 기기 목소리를 들려줘요
+function sayWord(j){
+  if(!ELDER[j])return say(j);
+  return new Promise(ok=>{stopSpeech();const a=new Audio(ELDER[j]);a.onended=()=>ok(true);a.onerror=()=>say(j).then(ok);a.play().catch(()=>say(j).then(ok))});
 }
 
 // 받침 있으면 '은/이라는', 없으면 '는/라는' (아래아 글자의 받침도 알아봐요)
 const bat=s=>{const c=String(s).trim().slice(-1).charCodeAt(0);return (c>=0xAC00&&c<=0xD7A3)?(c-0xAC00)%28>0:(c>=0x11A8&&c<=0x11C2)};
 const eun=s=>s+(bat(s)?'은':'는'), irane=s=>`'${s}'${bat(s)?'이라는':'라는'}`;
-$('#sceneText').addEventListener('click',e=>{const b=e.target.closest('.jw');if(!b)return;const j=b.dataset.j,tip=$('#tip');tip.textContent='';const bj=el('b','',j);tip.append(bj,`${bat(j)?'은':'는'} 표준어로 ${irane(W[j])} 뜻이야.`);tip.hidden=false;say(`${j}. 표준어로 ${W[j]}.`)});
-$('#prev').addEventListener('click',()=>{if(cur.i>0){cur.i--;scene()}});
-$('#next').addEventListener('click',()=>{if(cur.i<cur.scenes.length-1){cur.i++;scene()}else startQuiz()});
-$('#speak').addEventListener('click',()=>say(plain(cur.scenes[cur.i])));
+$('#sceneText').addEventListener('click',async e=>{const b=e.target.closest('.jw');if(!b)return;pausePlay();const j=b.dataset.j,tip=$('#tip');tip.textContent='';const bj=el('b','',j);tip.append(bj,`${bat(j)?'은':'는'} 표준어로 ${irane(W[j])} 뜻이야.`);tip.hidden=false;await sayWord(j);say(`표준어로 ${W[j]}.`)});
+$('#prev').addEventListener('click',()=>{if(cur.i>0){stopPlay();cur.i--;scene();playScene()}});
+$('#next').addEventListener('click',()=>{stopPlay();if(cur.i<cur.scenes.length-1){cur.i++;scene();playScene()}else endStory()});
+$('#play').addEventListener('click',()=>{if(auto)pausePlay();else{auto=true;playScene()}});
+
+// 할망한테 묻기: 아이가 말하지 않아도, 지금 장면에 나온 제주어를 할망이 골라 풀어주고 이야기를 이어 가요
+$('#askBtn').addEventListener('click',async()=>{
+  if(!cur)return;pausePlay();const my=playId;
+  const inScene=[...new Set(marks(cur.scenes[cur.i]).map(m=>m.j).filter(j=>cur.chosen.has(j)&&W[j]))];
+  const box=$('#askAns');box.textContent='';box.hidden=false;
+  if(!inScene.length){box.textContent='이 장면에는 어려운 제주어가 없어. 계속 들어 보자!';await say(box.textContent)}
+  else{
+    log('들려주기',`아이가 물어서 이 장면의 제주어(${inScene.join(', ')}) 뜻을 풀어 줬어요`);
+    for(const j of inScene){const line=el('span');line.append(el('b','',j),`${bat(j)?'은':'는'} 표준어로 ${irane(W[j])} 뜻이야. `);box.append(line)}
+    for(const j of inScene){if(my!==playId)return;await sayWord(j);if(my!==playId)return;await say(`${eun(j)} 표준어로 ${W[j]}${bat(W[j])?'이라는':'라는'} 뜻이야.`)}
+  }
+  if(my!==playId)return;await wait(800);if(my!==playId)return;
+  auto=true;playScene(); // 풀이가 끝나면 이 장면부터 저절로 다시 들려줘요
+});
 
 $('#qForm').addEventListener('submit',async e=>{
-  e.preventDefault();const text=$('#qIn').value.trim();if(!text||!cur)return;const out=$('#qAns');
+  e.preventDefault();const text=$('#qIn').value.trim();if(!text||!cur)return;pausePlay();const out=$('#qAns');
   const inScene=marks(cur.scenes[cur.i]).map(m=>m.j).filter(j=>cur.chosen.has(j)&&W[j]);
   const offline=()=>inScene.length?`이 장면의 제주어: ${inScene.map(j=>`${eun(j)} ${irane(W[j])} 뜻`).join(', ')}이야.`:'이 장면에는 제주어가 없어. 색이 다른 단어를 누르면 뜻을 알려 줄게.';
   if(!sample){out.textContent=offline();return}
@@ -459,26 +587,73 @@ function finish(res){
   const tw=$('#todayWords');tw.textContent='';
   [...cur.used].forEach(j=>{const s=el('span');s.append(el('b','',j),` = ${W[j]}`);tw.append(s)});
   if(!cur.used.size)tw.append(el('span','','없음'));
-  const nb=$('#nextBtns');nb.textContent='';
-  const nx=TALES.find(t=>!rec.heard.includes(t.id));
-  if(nx){const b=el('button','go',`다음 이야기: ${nx.title}`);b.type='button';b.addEventListener('click',()=>start(nx.title+' 이야기'));nb.append(b)}
-  const h=el('button','ghost','처음으로');h.type='button';h.addEventListener('click',goHome);nb.append(h);
+  endButtons(false);
   show('result');
 }
 
-const chips=$('#chips');
-TALES.forEach(t=>{const b=el('button','chip');b.type='button';b.append(el('b','',t.chip),el('span','',t.hint));b.addEventListener('click',()=>start(`${t.chip} 이야기`));chips.append(b)});
-$('#anyBtn').addEventListener('click',()=>start('아무 이야기나',fresh()));
+// 오늘은 여기까지: 이야기를 끝까지 들으면 와요. 퀴즈는 낮에만 고를 수 있어요.
+function endStory(){
+  stopPlay();if(!cur)return;cur.done=true;clearResume();
+  if(!rec.heard.includes(cur.tale.id))rec.heard.push(cur.tale.id);
+  log('기억하기',`"${cur.tale.title}" 이야기를 끝까지 들었다고 적어 뒀어요`);save();
+  $('#score').textContent=`"${cur.tale.title}" 이야기를 끝까지 들었어!`;$('#decide').textContent='';
+  const tw=$('#todayWords');tw.textContent='';
+  [...cur.used].forEach(j=>{const s=el('span');s.append(el('b','',j),` = ${W[j]}`);tw.append(s)});
+  if(!cur.used.size)tw.append(el('span','','없음'));
+  endButtons(true);show('result');
+}
+function endButtons(beforeQuiz){
+  const night=isNight(),nb=$('#nextBtns'),nt=$('#night');nb.textContent='';
+  nt.hidden=!night;nt.textContent='🌙 오늘은 여기까지. 내일 또 오라, 잘 자라!';
+  if(night){
+    log('판단하기','밤이라서 다음 이야기를 권하지 않고 마무리하기로 했어요');
+    say('속았수다! 오늘은 여기까지. 내일 또 오라, 잘 자라.');
+  }else{
+    if(beforeQuiz){const q=el('button','go','할망 퀴즈 풀기 (1분)');q.type='button';q.addEventListener('click',startQuiz);nb.append(q);say('속았수다! 이야기 다 들었구나.')}
+    const nx=TALES.find(t=>!rec.heard.includes(t.id));
+    if(nx){const b=el('button',beforeQuiz?'ghost':'go',`다음 이야기: ${nx.title}`);b.type='button';b.addEventListener('click',()=>start(nx.title+' 이야기',nx));nb.append(b)}
+  }
+  const h=el('button','ghost','처음으로');h.type='button';h.addEventListener('click',goHome);nb.append(h);
+}
+
+// 그림 카드: 처음 누르면 할망이 무슨 이야기인지 읽어 주고, 같은 카드를 한 번 더 누르면 시작해요
+const chips=$('#chips');let selId=null;
+function choose(b,key,intro,go){
+  if(selId===key){selId=null;b.classList.remove('sel');go();return}
+  selId=key;for(const c of chips.children)c.classList.toggle('sel',c===b);
+  $('#bubble').textContent=intro;say(intro);
+}
+const trust=()=>{const d=el('span','trust');d.append(el('i','ok','✓ 사전 제주어만'),el('i','','어르신 확인 전'));return d};
+TALES.forEach(t=>{
+  const b=el('button','chip');b.type='button';b.setAttribute('aria-label',`${t.chip}: ${t.title}`);
+  b.append(el('span','pick',(PICS[t.id]||[''])[0]),el('b','',t.chip),el('span','',t.hint),trust());
+  b.addEventListener('click',()=>choose(b,t.id,`${t.summary}란다. 한 번 더 누르면 들려주마!`,()=>start(`${t.title} 이야기`,t)));chips.append(b);
+});
+{const b=el('button','chip');b.type='button';b.append(el('span','pick','🎲'),el('b','','아무거나'),el('span','','할망이 골라 주는 이야기'));
+ b.addEventListener('click',()=>choose(b,'any','할망이 아직 안 들은 이야기를 골라 주마. 한 번 더 누르면 시작!',()=>start('아무 이야기나',fresh())));chips.append(b)}
 $('#reqForm').addEventListener('submit',e=>{e.preventDefault();start($('#req').value);$('#req').value=''});
+
+// 처음 화면에 붙는 것: 이어 듣기 안내, 부모님께 홈 화면 추가 안내
+function homeExtras(){
+  selId=null;for(const c of chips.children)c.classList.remove('sel');
+  const r=readResume(),rb=$('#resume');rb.hidden=!r;
+  if(r){const t=TALES.find(x=>x.id===r.id);$('#resumeText').textContent=`지난번에 듣던 “${t.title}” 이야기, 멈춘 곳부터 이어서 들을까?`}
+  let seen=false;try{seen=!!localStorage.getItem('halmang-tip')}catch(e){}
+  $('#homeTip').hidden=seen;
+}
+$('#resumeGo').addEventListener('click',()=>{const r=readResume();if(r)resumeStory(r)});
+$('#resumeNo').addEventListener('click',()=>{clearResume();$('#resume').hidden=true});
+$('#homeTipX').addEventListener('click',()=>{try{localStorage.setItem('halmang-tip','1')}catch(e){}$('#homeTip').hidden=true});
+// 할망 만나기: 휴대폰 인터넷 창은 화면을 한 번 누르기 전에는 소리를 막아서, 이 단추로 소리를 깨워요
+$('#meetBtn').addEventListener('click',()=>{show('home');homeExtras();const r=readResume();say(r?'ᄒᆞᆫ저 옵서! 지난번 이야기 이어서 들을거라?':'ᄒᆞᆫ저 옵서! 오늘은 무슨 이야기 들을거라?')});
 
 try{const v=localStorage.getItem('halmang-rec');if(v)rec=norm(JSON.parse(v))}catch(e){}
 stats();
 
 const use=n=>{try{return window.claude&&typeof window.claude.use==='function'?window.claude.use(n):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
 use('sample').then(s=>{sample=s}).catch(()=>{});
-$('#speak').hidden=!(tts||window.speechSynthesis);
 if(window.speechSynthesis)voices();
-use('tts').then(t=>{tts=t;if(t){$('#speak').hidden=false;voices();try{t.onState(({state})=>{ttsState=state;$('#speak span').textContent=state==='speaking'?'읽는 중…':'소리로 듣기'})}catch(e){}}}).catch(()=>{});
+use('tts').then(t=>{tts=t;if(t){voices();try{t.onState(({state})=>{ttsState=state})}catch(e){}}}).catch(()=>{});
 (async()=>{try{
   const [db,user]=await Promise.all([use('db'),use('user')]);if(!db||!user)return;
   const id=await user.id();const ref=db.doc(`data/users/${id}/record`);
