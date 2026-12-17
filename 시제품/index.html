@@ -239,6 +239,10 @@ footer ul{margin:6px 0 0;padding-left:20px}
   </details>
 </footer>
 
+<!-- AI 자리: 설정(config.js) → 재료(materials.js) → 연결부(ai.js). 고정 지시는 prompts/system-prompt.md -->
+<script src="config.js"></script>
+<script src="materials.js"></script>
+<script src="ai.js"></script>
 <script>
 {
 // 제주어 단어장: 제주학연구센터 《찾아보카 제주어 기본어휘》 초급 어휘에서 골랐어요. (ᄒᆞᆫ저 옵서·고맙수다·속았수다는 인사말)
@@ -312,7 +316,27 @@ const MK=/\[\[([^|\]]+)\|([^\]]+)\]\]/g;
 const $=s=>document.querySelector(s);
 const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
 let rec={level:20,learned:[],review:[],wrong:{},heard:[]};
-let store=null,sample=null,tts=null,cur=null,quiz=null,busy=false;
+let store=null,tts=null,cur=null,quiz=null,busy=false;
+// AI 연결부(ai.js)와 재료(materials.js). 파일이 없어도 '연결 안 함'처럼 동작해요.
+const AI=window.HalmangAI||{on:()=>false,call:async()=>({ok:false,why:'off'}),callWithTools:async()=>null,setSample(){}};
+const MAT=window.HALMANG_MATERIALS||{background:{},confusing:[]};
+// AI에게 보낼 재료: 사전 + 지금 이야기 + 배경 지식 + 아이 기록 (+ 자리마다 더하는 것)
+function mats(extra){
+  return {dict:W,dictionary:Object.entries(W).map(([jeju,meaning])=>({jeju,meaning})),
+    tale:{id:cur.tale.id,title:cur.tale.title,summary:cur.tale.summary},background:MAT.background[cur.tale.id]||[],
+    child:{grade:'초등 2학년',level:rec.level,learned:rec.learned,review:rec.review},recent_openers:openers,...extra};
+}
+// AI가 답하지 못했을 때 'AI 할망의 생각'에 한 줄 남겨요. (연결을 꺼 둔 경우는 남기지 않아요)
+function aiMiss(res,tail){if(res.why!=='off'&&res.why!=='task_off')log('들려주기',`AI 연결이 잠시 안 돼서(${res.msg}), ${tail}`)}
+// 단어 상태: 처음(new) · 배운(learned) · 헷갈리는(review) — 시스템 프롬프트 4장 ②에서 말 걸기를 바꿔요
+const wstat=j=>rec.review.includes(j)?'review':rec.learned.includes(j)?'learned':'new';
+const wobj=j=>({jeju:j,meaning:W[j],status:wstat(j)});
+// 이 단어들과 짝이 되는 헷갈리는 단어 (materials.js)
+const pairsFor=ws=>MAT.confusing.filter(p=>p.some(x=>ws.includes(x))&&p.every(x=>W[x])).map(p=>p.map(x=>({jeju:x,meaning:W[x]})));
+// 최근에 쓴 첫마디: 같은 말로 시작하지 않게 AI에게 알려 줘요 (4장 ③)
+let openers=[];try{openers=JSON.parse(localStorage.getItem('halmang-openers')||'[]')}catch(e){}
+const opener=s=>{const m=String(s||'').trim().match(/^[^.!?,…]{1,12}[.!?,…]?/);return m?m[0].trim():''};
+function noteOpeners(list){list.map(opener).filter(Boolean).forEach(o=>{openers=[o,...openers.filter(x=>x!==o)].slice(0,8)});try{localStorage.setItem('halmang-openers',JSON.stringify(openers))}catch(e){}}
 
 const norm=r=>({level:LV.includes(r.level)?r.level:20,learned:[...(r.learned||[])],review:[...(r.review||[])],wrong:{...(r.wrong||{})},heard:[...(r.heard||[])]});
 function stats(){$('#lvl').textContent=rec.level+'%';$('#learnedN').textContent=rec.learned.length;$('#reviewN').textContent=rec.review.length;$('#heardN').textContent=rec.heard.length}
@@ -369,7 +393,8 @@ async function askClaude(q){
 3. 원본 장면을 바탕으로 초등학생이 듣기 쉽게 할망 말투(반말, "~했대", "~했지")로 다시 들려준다. 장면 수와 줄거리는 원본을 지키고 새 내용을 지어내지 않는다. 장면마다 2~3문장.
 4. 제주어는 plan_words가 준 use_jeju 단어만 [[제주어|표준어]] 형식으로 쓴다. 나머지는 모두 표준어로 쓴다. 다른 제주어를 지어내지 않는다.
 마지막 답은 다른 말 없이 JSON 하나만: {"tale_id":"...","scenes":["...","..."]}`;
-  const r=await sample(prompt,{tools,modelTier:'default'});
+  const r=await AI.callWithTools('story',prompt,tools);
+  if(!r)throw new Error('AI 연결 없음');
   const s=r.text.indexOf('{'),e=r.text.lastIndexOf('}');let obj={};
   try{obj=JSON.parse(r.text.slice(s,e+1))}catch(err){}
   let t=TALES.find(x=>x.id===obj.tale_id)||picked;
@@ -394,7 +419,7 @@ async function start(q,forced){
   for(const b of ['#prev','#next','#play','#askBtn'])$(b).disabled=true;
   log('찾기',`"${q}" 요청을 들었어요`);
   let res=null;
-  if(sample){try{res=await askClaude(forced?`${forced.title} 이야기`:q)}catch(e){log('찾기','AI 연결이 잠시 안 돼서, 준비해 둔 이야기로 들려줄게요')}}
+  if(AI.on('story')){try{res=await askClaude(forced?`${forced.title} 이야기`:q)}catch(e){log('찾기','AI 연결이 잠시 안 돼서, 준비해 둔 이야기로 들려줄게요')}}
   if(my!==runId)return; // 기다리는 동안 처음 화면으로 돌아갔으면 여기서 멈춰요
   if(!res)res=localRun(q,forced);
   cur={...res,i:0,used:new Set()};
@@ -534,9 +559,30 @@ $('#askBtn').addEventListener('click',async()=>{
   const box=$('#askAns');box.textContent='';box.hidden=false;
   if(!inScene.length){box.textContent='이 장면에는 어려운 제주어가 없어. 계속 들어 보자!';await say(box.textContent)}
   else{
-    log('들려주기',`아이가 물어서 이 장면의 제주어(${inScene.join(', ')}) 뜻을 풀어 줬어요`);
-    for(const j of inScene){const line=el('span');line.append(el('b','',j),`${bat(j)?'은':'는'} 표준어로 ${irane(W[j])} 뜻이야. `);box.append(line)}
-    for(const j of inScene){if(my!==playId)return;await sayWord(j);if(my!==playId)return;await say(`${eun(j)} 표준어로 ${W[j]}${bat(W[j])?'이라는':'라는'} 뜻이야.`)}
+    // AI 자리 ①: 장면에 맞춘 풀이. 연결이 꺼져 있거나 답이 없으면 아래 고정 문구를 써요.
+    let got=new Map();
+    if(AI.on('explain')){
+      box.textContent='할망이 생각하는 중…';box.classList.add('spin');
+      const res=await AI.call('explain',{pressed:'할망, 이게 무슨 말이야?'},
+        mats({scene:plain(cur.scenes[cur.i]),scene_words:inScene.map(wobj),confusing:pairsFor(inScene)}));
+      box.classList.remove('spin');box.textContent='';
+      if(my!==playId)return;
+      if(res.ok)got=new Map(res.data.words.map(w=>[w.jeju,w]));else aiMiss(res,'사전 뜻으로 알려 줬어요');
+    }
+    const order=[...inScene].sort((a,b)=>(rec.review.includes(b)?1:0)-(rec.review.includes(a)?1:0)); // 헷갈리는 단어 먼저
+    log('들려주기',got.size?`아이가 물어서 AI 할망이 이 장면에 맞춰 제주어(${[...got.keys()].join(', ')})를 풀어 줬어요`:`아이가 물어서 이 장면의 제주어(${inScene.join(', ')}) 뜻을 풀어 줬어요`);
+    for(const j of order){
+      const w=got.get(j),line=el('span');
+      if(w){line.append(el('b','',j),w.explain.startsWith(j)?w.explain.slice(j.length):' '+w.explain,' ');const ex=el('span','',`예) ${w.example} `);ex.style.opacity='.8';line.append(ex)}
+      else line.append(el('b','',j),`${bat(j)?'은':'는'} 표준어로 ${irane(W[j])} 뜻이야. `);
+      box.append(line);
+    }
+    for(const j of order){
+      const w=got.get(j);
+      if(my!==playId)return;await sayWord(j);if(my!==playId)return;
+      if(w){await say(w.explain);if(my!==playId)return;await say(w.example)}
+      else await say(`${eun(j)} 표준어로 ${W[j]}${bat(W[j])?'이라는':'라는'} 뜻이야.`);
+    }
   }
   if(my!==playId)return;await wait(800);if(my!==playId)return;
   auto=true;playScene(); // 풀이가 끝나면 이 장면부터 저절로 다시 들려줘요
@@ -545,33 +591,48 @@ $('#askBtn').addEventListener('click',async()=>{
 $('#qForm').addEventListener('submit',async e=>{
   e.preventDefault();const text=$('#qIn').value.trim();if(!text||!cur)return;pausePlay();const out=$('#qAns');
   const inScene=marks(cur.scenes[cur.i]).map(m=>m.j).filter(j=>cur.chosen.has(j)&&W[j]);
-  const offline=()=>inScene.length?`이 장면의 제주어: ${inScene.map(j=>`${eun(j)} ${irane(W[j])} 뜻`).join(', ')}이야.`:'이 장면에는 제주어가 없어. 색이 다른 단어를 누르면 뜻을 알려 줄게.';
-  if(!sample){out.textContent=offline();return}
+  const offline=()=>inScene.length?`이 장면의 제주어: ${[...new Set(inScene)].map(j=>`${eun(j)} ${irane(W[j])} 뜻`).join(', ')}이야.`:'이 장면에는 제주어가 없어. 색이 다른 단어를 누르면 뜻을 알려 줄게.';
+  // AI 자리 ③: 글로 물어본 말에 두 문장으로 답해요. 안 되면 이 장면의 사전 뜻을 보여 줘요.
+  if(!AI.on('answer')){out.textContent=offline();$('#qIn').value='';return}
   out.textContent='할망이 생각하는 중…';
-  try{
-    const r=await sample(`너는 제주 아이에게 옛이야기를 들려주는 'AI 할망'이야. 아이가 이야기를 듣다가 물었어: "${text}"
-지금 장면(표준어): "${cur.scenes[cur.i].replace(MK,(m,j,s)=>s)}"
-이 장면에서 쓴 제주어: ${inScene.map(j=>j+'='+W[j]).join(', ')||'없음'}
-쓸 수 있는 제주어 사전: ${Object.entries(W).map(([j,s])=>j+'='+s).join(', ')}
-초등학생이 알아듣게 할망 말투(반말)로 두 문장 안으로 답해. 제주어는 사전에 있는 말만 쓰고, 모르는 건 모른다고 말해.`,{modelTier:'quick'});
-    out.textContent=r.text.trim();log('들려주기','이야기 중에 나온 질문에 답했어요');say(out.textContent);
-  }catch(err){out.textContent=offline()}
+  const res=await AI.call('answer',{question:text},
+    mats({scene:plain(cur.scenes[cur.i]),scene_words:[...new Set(inScene)].map(wobj)}));
+  if(res.ok){noteOpeners([res.data.text]);out.textContent=res.data.text;log('들려주기','이야기 중에 나온 질문에 답했어요');say(out.textContent)}
+  else{out.textContent=offline();aiMiss(res,'사전 뜻으로 알려 줬어요')}
   $('#qIn').value='';
 });
 
 function shuffle(a){for(let i=a.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[a[i],a[k]]=[a[k],a[i]]}return a}
-function startQuiz(){
+// 퀴즈에 낼 단어는 AI가 아니라 정해진 규칙으로 골라요 (제주어 비율 판단이 흔들리지 않게)
+let quizMaking=false;
+async function startQuiz(){
+  if(quizMaking)return;
   let ws=[...cur.used];if(!ws.length)ws=[...cur.chosen];
   ws.sort((a,b)=>(rec.review.includes(b)?1:0)-(rec.review.includes(a)?1:0));
   ws=ws.slice(0,3);
   if(!ws.length){finish([]);return}
-  quiz={items:ws.map(j=>{const others=shuffle(Object.values(W).filter(v=>v!==W[j])).slice(0,2);return {j,ans:W[j],opts:shuffle([W[j],...others])}}),k:0,res:[]};
-  log('들려주기',`이야기에 나온 제주어로 퀴즈 ${ws.length}문제를 냈어요`);
+  const fixed=j=>{const others=shuffle(Object.values(W).filter(v=>v!==W[j])).slice(0,2);return {j,ans:W[j],opts:shuffle([W[j],...others])}};
+  let items=ws.map(fixed),byAI=0;
+  // AI 자리 ②: 방금 들은 장면으로 문제·보기·해설을 한 번에 만들어요. 안 된 문제는 고정 퀴즈로 채워요.
+  if(AI.on('quiz')){
+    quizMaking=true;const my=runId;
+    show('quiz');$('#quizNo').textContent='';$('#qText').textContent='할망이 문제를 만드는 중…';$('#opts').textContent='';$('#fb').textContent='';$('#qNext').hidden=true;
+    const pairs=pairsFor(ws);
+    const res=await AI.call('quiz',{pressed:'할망 퀴즈 풀기',words:ws.map(wobj)},
+      mats({scenes:cur.scenes.map(s=>plain(s)),confusing:pairs}));
+    quizMaking=false;
+    if(my!==runId)return;
+    if(res.ok){noteOpeners(res.data.items.filter(Boolean).flatMap(it=>[it.right,it.wrong]));items=ws.map((j,i)=>{const it=res.data.items[i];if(!it)return fixed(j);byAI++;return {j,ans:it.answer,opts:shuffle([...it.options]),q:it.question,right:it.right,wrong:it.wrong}})}
+    else aiMiss(res,'준비해 둔 방식으로 퀴즈를 냈어요');
+  }
+  quiz={items,k:0,res:[]};
+  log('들려주기',byAI?`방금 들은 "${cur.tale.title}" 장면으로 AI 할망이 퀴즈 ${byAI}문제를 만들었어요${byAI<ws.length?` (${ws.length-byAI}문제는 준비해 둔 방식)`:''}`:`이야기에 나온 제주어로 퀴즈 ${ws.length}문제를 냈어요`);
   show('quiz');ask();
 }
 function ask(){
   const it=quiz.items[quiz.k];$('#quizNo').textContent=`퀴즈 ${quiz.k+1} / ${quiz.items.length}`;
-  $('#qText').textContent=`'${it.j}'${bat(it.j)?'은':'는'} 무슨 뜻일까?`;$('#fb').textContent='';$('#qNext').hidden=true;
+  $('#qText').textContent=it.q||`'${it.j}'${bat(it.j)?'은':'는'} 무슨 뜻일까?`;$('#fb').textContent='';$('#qNext').hidden=true;
+  if(it.q)say(it.q);
   const box=$('#opts');box.textContent='';
   it.opts.forEach(o=>{const b=el('button','opt',o);b.type='button';b.addEventListener('click',()=>pick(b,o));box.append(b)});
 }
@@ -579,8 +640,9 @@ function pick(b,o){
   const it=quiz.items[quiz.k];const ok=o===it.ans;quiz.res.push({j:it.j,ok});
   for(const x of $('#opts').children){x.disabled=true;if(x.textContent===it.ans)x.classList.add('ok')}
   if(!ok)b.classList.add('no');
-  $('#fb').textContent=`${ok?'맞았어!':'아깝다!'} '${it.j}'${bat(it.j)?'은':'는'} ${irane(it.ans)} 뜻이야.`;
-  say(ok?'맞았어!':`아깝다. ${eun(it.j)} ${it.ans}${bat(it.ans)?'이라는':'라는'} 뜻이야.`);
+  const aiFb=ok?it.right:it.wrong; // AI가 만든 해설이 있으면 그걸, 없으면 고정 문구를 써요
+  $('#fb').textContent=aiFb||`${ok?'맞았어!':'아깝다!'} '${it.j}'${bat(it.j)?'은':'는'} ${irane(it.ans)} 뜻이야.`;
+  say(aiFb||(ok?'맞았어!':`아깝다. ${eun(it.j)} ${it.ans}${bat(it.ans)?'이라는':'라는'} 뜻이야.`));
   const last=quiz.k===quiz.items.length-1;$('#qNext').textContent=last?'결과 보기':'다음 문제';$('#qNext').hidden=false;$('#qNext').focus();
 }
 $('#qNext').addEventListener('click',()=>{if(!quiz||quiz.done||quiz.res.length<=quiz.k)return;if(quiz.k<quiz.items.length-1){quiz.k++;ask()}else{quiz.done=true;$('#qNext').hidden=true;finish(quiz.res)}}); // 결과는 한 번만 기록해요
@@ -670,7 +732,7 @@ try{const v=localStorage.getItem('halmang-rec');if(v)rec=norm(JSON.parse(v))}cat
 stats();
 
 const use=n=>{try{return window.claude&&typeof window.claude.use==='function'?window.claude.use(n):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
-use('sample').then(s=>{sample=s}).catch(()=>{});
+use('sample').then(s=>{AI.setSample(s)}).catch(()=>{}); // config.js가 'claude'일 때만 실제로 써요
 if(window.speechSynthesis)voices();
 use('tts').then(t=>{tts=t;if(t){voices();try{t.onState(({state})=>{ttsState=state})}catch(e){}}}).catch(()=>{});
 (async()=>{try{
