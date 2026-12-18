@@ -7,6 +7,7 @@
 #      (시제품/config.js 파일은 건드리지 않아요. GitHub 웹 시제품도 그대로 '연결 안 함')
 #   3. 화면이 보낸 AI 요청을 queue/requests 에 파일로 놓아 둬요.
 #   4. 하위 에이전트(AI 역할)가 queue/answers 에 답 파일을 쓰면, 그 답을 화면에 돌려줘요.
+#   5. 가입·로그인과 '내 기록'은 이제 Supabase가 맡아요 (supabase/schema.sql). 이 서버는 계정을 다루지 않아요.
 #
 # 실행:  powershell -NoProfile -File server.ps1
 # 멈춤:  창을 닫거나, 브라우저로 http://127.0.0.1:8780/__stop
@@ -25,6 +26,9 @@ $stopFile = Join-Path $Q 'STOP'
 if (Test-Path $stopFile) { Remove-Item $stopFile -Force }
 
 $utf8 = New-Object System.Text.UTF8Encoding($false)
+$Root = [IO.Path]::GetFullPath((Split-Path $Here -Parent))
+$ImgDir = [IO.Path]::GetFullPath((Join-Path $Root 'images'))
+
 $types = @{
   '.html' = 'text/html; charset=utf-8'; '.js' = 'text/javascript; charset=utf-8'; '.css' = 'text/css; charset=utf-8'
   '.md' = 'text/markdown; charset=utf-8'; '.json' = 'application/json; charset=utf-8'
@@ -84,6 +88,16 @@ function Handle-Request($ctx) {
     [void]$pending.Add(@{ id = $id; task = $task; ctx = $ctx; deadline = (Get-Date).AddSeconds($WaitSec) })
     Write-Log "요청 들어옴  $id  ($task) - 하위 에이전트를 기다려요"
     return
+  }
+
+  # 장면 그림: 화면이 ../images/ 로 찾는 그림을 프로젝트의 images 폴더에서 줘요
+  if ($rel.StartsWith('images/')) {
+    $ip = [IO.Path]::GetFullPath((Join-Path $Root $rel))
+    if ($ip.StartsWith($ImgDir) -and (Test-Path -LiteralPath $ip -PathType Leaf)) {
+      $ext = [IO.Path]::GetExtension($ip).ToLower()
+      Send-Bytes $ctx 200 $(if ($types[$ext]) { $types[$ext] } else { 'application/octet-stream' }) ([IO.File]::ReadAllBytes($ip)); return
+    }
+    Send-Text $ctx 404 'text/plain' 'not found'; return
   }
 
   if ($rel -eq '' -or $rel.EndsWith('/')) { $rel += 'index.html' }
