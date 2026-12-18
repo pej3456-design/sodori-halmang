@@ -785,7 +785,7 @@ function endButtons(beforeQuiz){
 // ── 할망한테 물어보기 (대화창) ──────────────────────────────
 // 챗봇 방식: 인사 → 질문 받기 → 저장된 정보(chat-data.js, 사전 W, 이야기 TALES)로만 답하기.
 // 맞는 답이 없으면 지어내지 않고 모른다고 말해요. AI는 쓰지 않아요.
-const CH=window.HALMANG_CHAT||{faq:[],clarify:[],outside:[],vague:[]};
+const CH=window.HALMANG_CHAT||{faq:[],outside:[]};
 const TKEY={seolmundae:['설문대'],yeongdeung:['영등','해녀'],jacheongbi:['자청비','문도령'],samseonghyeol:['삼성혈','고을나','양을나','부을나','탐라','공주'],baengnokdam:['백록담','신선','흰사슴'],oedolgae:['외돌개','할망바위']};
 let chatTale=null,chatAsked=new Set(),chatBusy=false;
 const nrm=s=>String(s||'').toLowerCase().replace(/[\s.,!?~…"'“”‘’()]/g,'');
@@ -816,15 +816,10 @@ const faqSugs=()=>CH.faq.filter(f=>f.tale===chatTale&&!chatAsked.has(f.id)).slic
 function taleSugs(){return TALES.map(t=>({label:`${taleName(t.id)} 이야기`,go:()=>pickChatTale(t.id,true)}))}
 function drawTales(){const box=$('#chatTales');box.textContent='';TALES.forEach(t=>{const b=el('button','',taleName(t.id));b.type='button';b.setAttribute('aria-pressed',String(t.id===chatTale));b.addEventListener('click',()=>pickChatTale(t.id,true));box.append(b)})}
 function pickChatTale(id,talk){chatTale=id;drawTales();if(talk){halmangSays(`좋아, ${taleName(id)} 이야기구나. 궁금한 걸 물어봐.`);chatSugs(faqSugs())}}
-// 질문 하나에 대한 답 찾기 (순서: 이야기 이름 → 애매한 말 → 재료 밖 → 단어 뜻 → 준비된 답 → 모름)
+// 질문 하나에 대한 답 찾기 (순서: 이야기 이름 → 재료 밖 → 단어 뜻 → 준비된 답 → '이야기에 대해서 물어봐줘.'). 되묻지 않아요.
 function findAnswer(q){
   const t=nrm(q);
   const named=Object.keys(TKEY).find(id=>TKEY[id].some(k=>t.includes(nrm(k))));if(named&&named!==chatTale){chatTale=named;drawTales()}
-  if(t.length<2||(CH.vague||[]).map(nrm).includes(t)){
-    const c=CH.clarify.find(x=>x.tale===chatTale);
-    if(c)return {text:c.ask,sugs:c.options.map(o=>({label:o.label,go:()=>{const f=CH.faq.find(x=>x.id===o.faq);chatAsk(o.label,f)}}))};
-    return {text:'어떤 이야기가 궁금하니? 먼저 이야기를 골라 줘.',sugs:taleSugs()};
-  }
   const out=CH.outside.find(o=>(o.keys||[]).some(k=>t.includes(nrm(k))));if(out)return {text:out.reply};
   let best=null;CH.faq.forEach(f=>{const s=faqScore(q,f);if(!best||s>best.s)best={f,s}});
   const words=Object.keys(W).filter(j=>t.includes(nrm(j))).sort((a,b)=>b.length-a.length);
@@ -838,13 +833,13 @@ function findAnswer(q){
   }
   if(/제주어로|제주말로/.test(t)){const j=Object.keys(W).find(k=>t.includes(nrm(W[k])));if(j)return {text:`'${W[j]}'${bat(W[j])?'은':'는'} 제주어로 [[${j}|${W[j]}]]${bat(j)?'이야':'야'}.`}}
   if(best&&best.s>=0.42)return {text:best.f.a,faq:best.f};
-  return {text:chatTale?'음… 그건 할망이 아는 이야기에 없어서 잘 모르겠어. 모르는 걸 지어내서 말하면 안 되니까, 아래 질문 중에서 골라 볼래?':'음… 그건 할망이 잘 모르겠어. 할망은 제주 옛이야기 여섯 개 안에서만 대답할 수 있어. 이야기를 먼저 골라 볼래?',none:true};
+  return {text:'이야기에 대해서 물어봐줘.',none:true}; // 되묻지 않고, 지어내지 않아요 (prompts/system-prompt.md 6장)
 }
 async function chatAsk(text,faq){
   if(chatBusy)return;text=String(text||'').trim();if(!text)return;
   putMarked(chatMsg(true),text);
   const r=faq?{text:faq.a,faq}:findAnswer(text);
-  if(r.faq)chatAsked.add(r.faq.id);
+  if(r.faq){chatAsked.add(r.faq.id);if(r.faq.tale!==chatTale){chatTale=r.faq.tale;drawTales()}} // 답이 나온 이야기로 따라가요
   await halmangSays(r.text,{faq:r.faq});
   chatSugs(r.sugs||(chatTale?faqSugs():taleSugs()));
 }
@@ -856,7 +851,7 @@ function openChat(){
   $('#chat').hidden=false;$('#chatFab').setAttribute('aria-expanded','true');
   if(fresh){chatAsked=new Set();chatTale=t;$('#chatLog').textContent='';$('#chatIn').value='';drawTales();
     if(chatTale){halmangSays(`[[ᄒᆞᆫ저 옵서|어서 오세요]]! ${taleName(chatTale)} 이야기에서 궁금한 게 있으면 물어봐. 할망이 아는 것만 솔직하게 말해 주마.`);chatSugs(faqSugs())}
-    else{halmangSays('[[ᄒᆞᆫ저 옵서|어서 오세요]]! 어떤 이야기가 궁금하니? 할망은 제주 옛이야기 여섯 개 안에서만 대답해.');chatSugs(taleSugs())}}
+    else{halmangSays('[[ᄒᆞᆫ저 옵서|어서 오세요]]! 할망은 제주 옛이야기 여섯 개 안에서만 대답한단다. 궁금한 걸 물어봐.');chatSugs(taleSugs())}}
   setTimeout(()=>$('#chatIn').focus({preventScroll:true}),50);
 }
 function closeChat(){if($('#chat').hidden)return;$('#chat').hidden=true;$('#chatFab').setAttribute('aria-expanded','false');stopSpeech()}
