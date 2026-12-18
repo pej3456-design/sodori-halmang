@@ -175,7 +175,7 @@ details.more summary{cursor:pointer;color:var(--mute);font-size:15px;padding:6px
 .sug{background:var(--bg);border:2px solid var(--line);border-radius:999px;font-size:14px;min-height:36px;padding:4px 12px}
 .chatpanel .row{padding:10px 12px;margin:0;border-top:1px solid var(--line);gap:8px}
 .chatpanel .row input{min-width:0;font-size:16px}
-@media(max-width:560px){.chatpanel{right:8px;left:8px;width:auto;bottom:96px;height:calc(100vh - 110px)}.fab{right:14px;bottom:14px;width:68px;height:68px}.fab-tip{display:none}}
+@media(max-width:560px){body{padding-bottom:92px}.nav{padding-right:46px;gap:6px;flex-wrap:nowrap}.nav button{padding-left:10px;padding-right:10px}.toast{bottom:92px}.chatpanel{right:8px;left:8px;width:auto;bottom:96px;height:calc(100vh - 110px)}.fab{right:14px;bottom:14px;width:68px;height:68px}.fab-tip{display:none}}
 .sug:hover,.talepick button:hover{border-color:var(--tan)}
 footer details{margin-top:6px}
 footer summary{cursor:pointer}
@@ -330,11 +330,11 @@ footer ul{margin:6px 0 0;padding-left:20px}
 
 <!-- 할망한테 물어보기: 오른쪽 아래 할망 얼굴을 누르면 대화창이 떠요 -->
 <button class="fab" id="chatFab" type="button" aria-label="할망한테 물어보기" aria-expanded="false" aria-controls="chat" hidden>
-  <img src="halmang-face.png" alt="" width="192" height="192"><span class="fab-tip">할망한테 물어봐!</span>
+  <img src="halmang-face.jpg" alt="" width="192" height="192"><span class="fab-tip">할망한테 물어봐!</span>
 </button>
 <section class="chatpanel" id="chat" role="dialog" aria-label="할망한테 물어보기" hidden>
   <div class="chathead">
-    <img src="halmang-face.png" alt="" width="192" height="192">
+    <img src="halmang-face.jpg" alt="" width="192" height="192">
     <div><b>할망한테 물어보기</b><small>할망은 아는 이야기 안에서만 대답해</small></div>
     <button class="chatx" id="chatClose" type="button" aria-label="대화창 닫기">✕</button>
   </div>
@@ -426,7 +426,7 @@ const TALES=[
 // 장면 그림: images 폴더의 AI 그림 (이야기 id → 장면 번호마다 하나, 파일 이름은 id-장면번호.png)
 // 그림이 없거나 못 불러오면 프로젝트 색으로 된 기본 그림(defaultArt)을 보여 줘요.
 const IMG_DIR='../images/',IMG_N=4;
-const sceneImg=(id,i)=>i<IMG_N&&TALES.some(t=>t.id===id)?`${IMG_DIR}${id}-${i+1}.png`:'';
+const sceneImg=(id,i)=>i<IMG_N&&TALES.some(t=>t.id===id)?`${IMG_DIR}${id}-${i+1}.jpg`:'';
 function defaultArt(){
   const d=el('div');
   d.innerHTML='<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="var(--bg)"/>'+
@@ -860,7 +860,7 @@ const taleName=id=>((TALES.find(t=>t.id===id)||{}).title||'').replace(/ 이야�
 function putMarked(node,str){let last=0;for(const m of str.matchAll(MK)){node.append(str.slice(last,m.index));const j=m[1].trim();
   if(W[j]){const b=el('button','jw',j);b.type='button';b.dataset.j=j;b.title=`표준어: ${W[j]}`;node.append(b)}else node.append(m[2]);last=m.index+m[0].length}node.append(str.slice(last))}
 const unmark=s=>s.replace(MK,(m,j)=>j.trim());
-function chatMsg(me){const m=el('div','msg'+(me?' me':''));const w=el('span','who',me?'🧒':'');if(!me){const f=el('img');f.src='halmang-face.png';f.alt='';w.append(f)}m.append(w);const b=el('div','bub');m.append(b);$('#chatLog').append(m);$('#chatLog').scrollTop=1e6;return b}
+function chatMsg(me){const m=el('div','msg'+(me?' me':''));const w=el('span','who',me?'🧒':'');if(!me){const f=el('img');f.src='halmang-face.jpg';f.alt='';w.append(f)}m.append(w);const b=el('div','bub');m.append(b);$('#chatLog').append(m);$('#chatLog').scrollTop=1e6;return b}
 // 할망 말 한 줄: 잠깐 생각하는 점을 보여 준 뒤 답을 쓰고 소리로 읽어요
 async function halmangSays(text,opt={}){
   chatBusy=true;const b=chatMsg(false);const stop=thinking(b,'');await new Promise(r=>setTimeout(r,550));stop();
