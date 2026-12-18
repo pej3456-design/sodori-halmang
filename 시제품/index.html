@@ -852,9 +852,9 @@ const bigr=s=>{const a=new Set();for(let i=0;i<s.length-1;i++)a.add(s.slice(i,i+
 // 질문이 얼마나 비슷한지 (두 글자씩 겹치는 정도, 0~1). '어떻게', '얼마나' 같은 묻는 말은 빼고 비교해요.
 const STOP=['어떻게','얼마나','무슨','뭐야','이야','이에요','예요','했어','됐어','있어','어디서','어디','언제','누가','누구','알려','해줘','줘','왜','뭐'];
 const core=s=>STOP.reduce((x,w)=>x.split(w).join(''),nrm(s));
-function sim(a,b){const A=bigr(core(a)),B=bigr(core(b));if(!A.size||!B.size)return 0;let n=0;B.forEach(x=>{if(A.has(x))n++});return 2*n/(A.size+B.size)}
+function sim(a,b,drop){const cut=x=>(drop||[]).reduce((y,w)=>y.split(nrm(w)).join(''),core(x));const A=bigr(cut(a)),B=bigr(cut(b));if(!A.size||!B.size)return 0;let n=0;B.forEach(x=>{if(A.has(x))n++});return 2*n/(A.size+B.size)}
 // 준비된 답 점수 = 질문이 비슷한 정도 + 그 답의 열쇠말이 들어 있으면 0.35 + 지금 이야기면 0.08
-const faqScore=(q,f)=>sim(q,f.q)+((f.keys||[]).some(k=>nrm(q).includes(nrm(k)))?0.35:0)+(f.tale===chatTale?0.08:0);
+const faqScore=(q,f,drop)=>sim(q,f.q,drop)+((f.keys||[]).some(k=>nrm(q).includes(nrm(k)))?0.35:0)+(f.tale===chatTale?0.08:0);
 const taleName=id=>((TALES.find(t=>t.id===id)||{}).title||'').replace(/ 이야기$/,'');
 // [[제주어|뜻]] 을 눌러 볼 수 있는 단어 단추로 바꿔서 붙여요
 function putMarked(node,str){let last=0;for(const m of str.matchAll(MK)){node.append(str.slice(last,m.index));const j=m[1].trim();
@@ -880,7 +880,9 @@ function findAnswer(q){
   const t=nrm(q);
   const named=Object.keys(TKEY).find(id=>TKEY[id].some(k=>t.includes(nrm(k))));if(named&&named!==chatTale){chatTale=named;drawTales()}
   const out=CH.outside.find(o=>(o.keys||[]).some(k=>t.includes(nrm(k))));if(out)return {text:out.reply};
-  let best=null;CH.faq.forEach(f=>{const s=faqScore(q,f);if(!best||s>best.s)best={f,s}});
+  // 이야기 이름을 말했으면 그 이야기의 질문 안에서만 찾고, 이름은 비슷한 정도를 잴 때 빼요 (이름만 같아서 엉뚱한 답이 나오지 않게)
+  const drop=named?[...TKEY[named],taleName(named)].sort((a,b)=>b.length-a.length):[];
+  let best=null;CH.faq.filter(f=>!named||f.tale===named).forEach(f=>{const s=faqScore(q,f,drop);if(!best||s>best.s)best={f,s}});
   const words=Object.keys(W).filter(j=>t.includes(nrm(j))).sort((a,b)=>b.length-a.length);
   const asksMeaning=/뜻|무슨말|뭐야|뭔데|뭐지|뭐니|뭐예요/.test(t);
   if(words.length&&asksMeaning&&(!best||best.s<0.6)){
