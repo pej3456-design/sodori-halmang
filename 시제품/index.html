@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>소도리할망</title>
-<meta name="claude:search" content="AI 할망이 제주 옛이야기를 제주어와 표준어로 섞어 들려주는 어린이용 이야기 앱입니다. 아이가 그림 카드를 고르면 할망이 이야기를 찾고, 제주어를 얼마나 섞을지 판단해 5분 동안 장면을 저절로 넘기며 소리로 들려줍니다. 모르는 말은 단추 하나로 물어볼 수 있고, 멈춘 이야기는 다음에 이어 듣습니다. 바다와 한라산 그림 아래 큰 그림 카드와 할망의 생각 기록이 보입니다. 제주어 학습, 설화 이야기꾼, 동화 챗봇.">
+<meta name="claude:search" content="AI 할망이 제주 옛이야기를 제주어와 표준어로 섞어 들려주는 어린이용 이야기 앱입니다. 아이가 이야기 카드를 고르면 할망이 이야기를 찾고, 제주어를 얼마나 섞을지 판단해 5분 동안 장면을 저절로 넘기며 소리로 들려줍니다. 모르는 말은 단추 하나로 물어볼 수 있고, 멈춘 이야기는 다음에 이어 듣습니다. 바다와 한라산 그림 아래 큰 이야기 카드와 할망의 생각 기록이 보입니다. 제주어 학습, 설화 이야기꾼, 동화 챗봇.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
@@ -96,7 +96,6 @@ footer{color:var(--mute);font-size:14px;padding:0 20px 32px;max-width:1240px;mar
 .meet .spin{margin:16px 0 0}
 /* 카드 고르기 */
 .chip.sel{border-color:var(--tan);box-shadow:0 0 0 3px var(--tan)}
-.chip .pick{display:block;font-size:30px;line-height:1.2;margin-bottom:4px}
 .trust{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
 .trust i{font-style:normal;font-size:12px;line-height:1.5;padding:0 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute);background:var(--card)}
 .trust i.ok{color:var(--good);border-color:var(--good)}
@@ -189,7 +188,7 @@ footer ul{margin:6px 0 0;padding-left:20px}
           <button class="ghost" id="homeTipX" type="button">알겠어요</button>
         </div>
         <h2>듣고 싶은 이야기를 골라 봐</h2>
-        <p class="howto">그림을 누르면 할망이 무슨 이야기인지 알려 줘. <b>한 번 더 누르면</b> 시작!</p>
+        <p class="howto">카드를 누르면 할망이 무슨 이야기인지 알려 줘. <b>한 번 더 누르면</b> 시작!</p>
         <div class="chips" id="chips"></div>
         <details class="more">
           <summary>글로 할망한테 말하기</summary>
@@ -372,14 +371,6 @@ function defaultArt(){
    '<path d="M10 78 q6 -4 12 0 M40 84 q6 -4 12 0 M70 76 q6 -4 12 0" stroke="var(--bg)" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/></svg>';
   return d.firstChild;
 }
-// 이야기 고르는 카드에 쓰는 작은 그림 글자
-const PICS={
- seolmundae:['👵🌊🏝️','👗⛰️','⛰️⛰️⛰️','🧵🌉❓'],
- yeongdeung:['🌬️👵🌊','🐚🌿🐟','🤿🙌🎉','👋🌊🐠'],
- jacheongbi:['👧📚','👧👦🏫','👧☁️🏯','🌾🌾🌾'],
- samseonghyeol:['🕳️🕳️🕳️','🏹🌲','📦🌊👸','🌾🐄🐴'],
- baengnokdam:['⛰️💧🦌','☁️🦌🦌','🦌💧🌙⭐','⛰️🦌'],
- oedolgae:['🏘️👵👴','🌊🌬️⛵','👵🪨🌙','🪨🌊']};
 // 어르신 목소리: 녹음 파일이 생기면 '제주어':'파일 주소'로 적어 주세요. 적힌 단어는 기기 목소리 대신 녹음으로 들려줘요.
 const ELDER={};
 // 밤(저녁 8시~새벽 6시)에는 다음 이야기를 권하지 않고 "내일 또 오라" 하고 마무리해요. 주소 끝에 ?night 또는 ?day를 붙이면 시험해 볼 수 있어요.
@@ -862,7 +853,7 @@ $('#chatForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#chat
 $('#chatLog').addEventListener('click',async e=>{const b=e.target.closest('.jw');if(!b||chatBusy)return;const j=b.dataset.j;
   await halmangSays(`[[${j}|${W[j]}]]${bat(j)?'은':'는'} 표준어로 ${irane(W[j])} 뜻이야.`)});
 
-// 그림 카드: 처음 누르면 할망이 무슨 이야기인지 읽어 주고, 같은 카드를 한 번 더 누르면 시작해요
+// 이야기 카드: 처음 누르면 할망이 무슨 이야기인지 읽어 주고, 같은 카드를 한 번 더 누르면 시작해요
 const chips=$('#chips');let selId=null;
 function choose(b,key,intro,go){
   if(selId===key){selId=null;b.classList.remove('sel');go();return}
@@ -872,10 +863,10 @@ function choose(b,key,intro,go){
 const trust=()=>{const d=el('span','trust');d.append(el('i','ok','✓ 사전 제주어만'),el('i','','어르신 확인 전'));return d};
 TALES.forEach(t=>{
   const b=el('button','chip');b.type='button';b.setAttribute('aria-label',`${t.chip}: ${t.title}`);
-  b.append(el('span','pick',(PICS[t.id]||[''])[0]),el('b','',t.chip),el('span','',t.hint),trust());
+  b.append(el('b','',t.chip),el('span','',t.hint),trust());
   b.addEventListener('click',()=>choose(b,t.id,`${t.summary}란다. 한 번 더 누르면 들려주마!`,()=>start(`${t.title} 이야기`,t)));chips.append(b);
 });
-{const b=el('button','chip');b.type='button';b.append(el('span','pick','🎲'),el('b','','아무거나'),el('span','','할망이 골라 주는 이야기'));
+{const b=el('button','chip');b.type='button';b.append(el('b','','아무거나'),el('span','','할망이 골라 주는 이야기'));
  b.addEventListener('click',()=>choose(b,'any','할망이 아직 안 들은 이야기를 골라 주마. 한 번 더 누르면 시작!',()=>start('아무 이야기나',fresh())));chips.append(b)}
 $('#reqForm').addEventListener('submit',e=>{e.preventDefault();start($('#req').value);$('#req').value=''});
 
