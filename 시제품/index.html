@@ -7,6 +7,8 @@
 <meta name="claude:search" content="AI 할망이 제주 옛이야기를 제주어와 표준어로 섞어 들려주는 어린이용 이야기 앱입니다. 아이가 이야기 카드를 고르면 할망이 이야기를 찾고, 제주어를 얼마나 섞을지 판단해 5분 동안 장면을 저절로 넘기며 소리로 들려줍니다. 모르는 말은 단추 하나로 물어볼 수 있고, 멈춘 이야기는 다음에 이어 듣습니다. 바다와 한라산 그림 아래 큰 이야기 카드와 할망의 생각 기록이 보입니다. 제주어 학습, 설화 이야기꾼, 동화 챗봇.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<!-- 아래아(ㆍ) 같은 옛 한글은 Jua·고운돋움에 없어서, 휴대폰에서 글자가 쪼개져 보여요. 옛 한글 낱자만 Noto Sans KR로 받아 한 글자로 묶어 보여 줘요. (제주어 단어를 더하면 text= 목록도 늘려 주세요) -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&text=%E1%84%80%E1%84%83%E1%84%84%E1%84%86%E1%84%87%E1%84%8E%E1%84%92%E1%86%9E%E1%86%A2%E1%86%A8%E1%86%AB%E1%86%AF%E1%86%B0%E1%86%B7%E1%86%BC%E1%87%82&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#eef7fa,#0a222c);--card:light-dark(#fff,#11313e);--ink:light-dark(#10303b,#e8f3f6);--mute:light-dark(#4d6b75,#9fbcc6);
@@ -14,8 +16,8 @@
 --good:light-dark(#1f7a4d,#6fd3a0);--bad:light-dark(#b42318,#ff9b8f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.jua{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400;line-height:1.1;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Gowun Dodum","Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.jua{font-family:Jua,"Gowun Dodum","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:8px 18px}
 button:focus-visible,input:focus-visible{outline:3px solid var(--tan);outline-offset:2px}
@@ -34,11 +36,11 @@ main.wrap{padding-top:28px;padding-bottom:40px}
 h2{font-size:30px;margin-bottom:16px}
 .chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
 .chip{background:var(--tansoft);border:2px solid transparent;text-align:left;padding:14px 16px;border-radius:16px}
-.chip b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:21px;color:var(--tanink)}
+.chip b{display:block;font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;font-size:21px;color:var(--tanink)}
 .chip span{font-size:15px;color:var(--mute)}
 .chip:hover{border-color:var(--tan)}
 form.row{display:flex;gap:10px;flex-wrap:wrap}
-.ghost.any{background:var(--tansoft);border-color:var(--tansoft);color:var(--tanink);font-family:Jua,sans-serif;font-size:18px}
+.ghost.any{background:var(--tansoft);border-color:var(--tansoft);color:var(--tanink);font-family:Jua,"Noto Sans KR",sans-serif;font-size:18px}
 .ghost.any:hover{border-color:var(--tan)}
 form.row input{flex:1 1 220px;font-size:16px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);min-height:48px}
 .go{background:var(--tan);color:#2a1300;font-weight:700}
@@ -59,7 +61,7 @@ form.row input{flex:1 1 220px;font-size:16px;padding:10px 14px;border-radius:14p
 .voice label{font-size:18px}
 .tune{display:flex;flex-wrap:wrap;gap:8px 20px;flex:1 1 100%}
 [hidden]{display:none!important}
-.tune label{font-family:"Gowun Dodum",sans-serif;font-size:16px;display:flex;align-items:center;gap:8px}
+.tune label{font-family:"Gowun Dodum","Noto Sans KR",sans-serif;font-size:16px;display:flex;align-items:center;gap:8px}
 .tune input{width:160px;min-height:32px;accent-color:var(--tan)}.voice .spin{font-size:14px}
 .voice select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
 .ask{border-top:1px solid var(--line);padding-top:16px}
@@ -92,7 +94,7 @@ footer{color:var(--mute);font-size:14px;padding:0 20px 32px;max-width:1240px;mar
 /* 할망 만나기 (소리 켜기) */
 .meet{text-align:center;padding:40px 24px}
 .meet h2{margin-bottom:20px}
-.huge{font-family:Jua,sans-serif;font-size:30px;padding:18px 44px;border-radius:999px;min-height:76px}
+.huge{font-family:Jua,"Noto Sans KR",sans-serif;font-size:30px;padding:18px 44px;border-radius:999px;min-height:76px}
 .meet .spin{margin:16px 0 0}
 /* 로그인 고르기 · 내 기록 */
 .choose{display:grid;gap:14px;max-width:460px;margin:0 auto}
@@ -137,23 +139,23 @@ details.more summary{cursor:pointer;color:var(--mute);font-size:15px;padding:6px
 /* 장면 그림 · 들려주기 */
 .pic{text-align:center;background:var(--tansoft);border-radius:18px;padding:10px 10px 8px;margin-bottom:14px}
 .pic img,.pic svg{display:block;width:100%;max-width:340px;height:auto;aspect-ratio:1;margin:0 auto;border-radius:14px;object-fit:cover}
-.pic small{display:block;font:12px "Gowun Dodum",sans-serif;color:var(--mute);margin-top:6px}
-.askbig{width:100%;background:var(--tan);color:#2a1300;font-family:Jua,sans-serif;font-size:22px;min-height:60px;border-radius:999px;margin-bottom:10px}
+.pic small{display:block;font:12px "Gowun Dodum","Noto Sans KR",sans-serif;color:var(--mute);margin-top:6px}
+.askbig{width:100%;background:var(--tan);color:#2a1300;font-family:Jua,"Noto Sans KR",sans-serif;font-size:22px;min-height:60px;border-radius:999px;margin-bottom:10px}
 .ansbox{background:var(--tansoft);border-radius:14px;padding:12px 16px;font-size:19px;margin:0 0 12px}
 .ansbox b{color:var(--tanink)}
-.night{font-family:Jua,sans-serif;font-size:24px;color:var(--tanink);margin:14px 0}
+.night{font-family:Jua,"Noto Sans KR",sans-serif;font-size:24px;color:var(--tanink);margin:14px 0}
 /* 할망한테 물어보기: 오른쪽 아래 떠 있는 할망 얼굴 + 대화창 */
 .fab{position:fixed;right:22px;bottom:22px;z-index:60;width:76px;height:76px;padding:0;border-radius:50%;border:4px solid var(--tan);background:var(--card);box-shadow:0 8px 22px rgba(19,93,122,.28);cursor:pointer;transition:transform .15s}
 .fab:hover{transform:scale(1.06)}
 .fab img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
-.fab-tip{position:absolute;right:88px;bottom:18px;white-space:nowrap;background:var(--card);border:2px solid var(--tan);color:var(--tanink);font-family:Jua,sans-serif;font-size:16px;padding:6px 12px;border-radius:16px 16px 4px 16px;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.fab-tip{position:absolute;right:88px;bottom:18px;white-space:nowrap;background:var(--card);border:2px solid var(--tan);color:var(--tanink);font-family:Jua,"Noto Sans KR",sans-serif;font-size:16px;padding:6px 12px;border-radius:16px 16px 4px 16px;box-shadow:0 4px 12px rgba(0,0,0,.08)}
 .fab[aria-expanded=true] .fab-tip{display:none}
 .chatpanel{position:fixed;right:22px;bottom:110px;z-index:60;width:min(410px,calc(100vw - 24px));height:min(640px,calc(100vh - 134px));display:flex;flex-direction:column;background:var(--card);border:2px solid var(--line);border-radius:24px;box-shadow:0 16px 40px rgba(19,93,122,.25);overflow:hidden}
 .chatpanel[hidden]{display:none}
 .chathead{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--tansoft);border-bottom:2px solid var(--line)}
 .chathead img{width:46px;height:46px;border-radius:50%;border:3px solid var(--tan);object-fit:cover}
 .chathead div{flex:1;min-width:0}
-.chathead b{display:block;font-family:Jua,sans-serif;font-size:20px;font-weight:400;color:var(--ink)}
+.chathead b{display:block;font-family:Jua,"Noto Sans KR",sans-serif;font-size:20px;font-weight:400;color:var(--ink)}
 .chathead small{font-size:13px;color:var(--mute)}
 .chatx{background:none;border:0;font-size:22px;color:var(--mute);width:40px;height:40px;border-radius:50%;cursor:pointer}
 .chatx:hover{background:var(--card);color:var(--ink)}
