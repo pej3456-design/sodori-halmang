@@ -654,7 +654,7 @@ const hello=()=>say('ᄒᆞᆫ저 옵서! 할망이 재미난 옛이야기 들�
 $('#voice').addEventListener('change',e=>{vpref=e.target.value;try{localStorage.setItem('halmang-voice',vpref)}catch(x){}tuneUI();hello()});
 for(const k of ['pitch','rate'])$('#'+k).addEventListener('change',e=>{dev[k]=Number(e.target.value);try{localStorage.setItem('halmang-dev',JSON.stringify(dev))}catch(x){}hello()});
 try{if(window.speechSynthesis)speechSynthesis.addEventListener('voiceschanged',voices)}catch(e){}
-function note(msg){const n=$('#snd');n.textContent=msg;n.hidden=!msg;clearTimeout(note.t);if(msg)note.t=setTimeout(()=>{n.hidden=true},9000)}
+function note(msg,ms=9000){const n=$('#snd');n.textContent=msg;n.hidden=!msg;clearTimeout(note.t);if(msg)note.t=setTimeout(()=>{n.hidden=true},ms)}
 // 아이폰(사파리)은 화면을 처음 누른 순간에 소리를 한 번 내 줘야 그 뒤로도 소리를 내요. 그래서 첫 터치 때 빈 말을 읽혀 둬요.
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){} // 새 아이폰 사파리: 무음 모드에서도 들리게 부탁해요
@@ -666,7 +666,7 @@ addEventListener('pointerdown',unlockSpeech,true);addEventListener('touchend',un
 let iosTold=false;
 async function deviceSay(text){
   const ss=window.speechSynthesis;if(!ss||typeof SpeechSynthesisUtterance==='undefined')throw {code:'기기 목소리 없음'};
-  if(IOS&&!iosTold){iosTold=true;note('아이폰은 옆면 무음 스위치를 끄고, 소리를 키워야 할망 목소리가 들려.')}
+  if(IOS&&!iosTold){iosTold=true;note('아이폰은 옆면 무음 스위치를 끄고, 소리를 키워야 할망 목소리가 들려.',3000)}
   // 크롬은 멈추자마자 바로 읽히면 소리 없이 끝나 버릴 때가 있어서, 멈춘 뒤 잠깐 쉬었다 읽어요
   if(ss.speaking||ss.pending){ss.cancel();await new Promise(r=>setTimeout(r,200))}
   return deviceSpeak(ss,text);
