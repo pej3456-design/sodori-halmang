@@ -655,8 +655,18 @@ $('#voice').addEventListener('change',e=>{vpref=e.target.value;try{localStorage.
 for(const k of ['pitch','rate'])$('#'+k).addEventListener('change',e=>{dev[k]=Number(e.target.value);try{localStorage.setItem('halmang-dev',JSON.stringify(dev))}catch(x){}hello()});
 try{if(window.speechSynthesis)speechSynthesis.addEventListener('voiceschanged',voices)}catch(e){}
 function note(msg){const n=$('#snd');n.textContent=msg;n.hidden=!msg;clearTimeout(note.t);if(msg)note.t=setTimeout(()=>{n.hidden=true},9000)}
+// 아이폰(사파리)은 화면을 처음 누른 순간에 소리를 한 번 내 줘야 그 뒤로도 소리를 내요. 그래서 첫 터치 때 빈 말을 읽혀 둬요.
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){} // 새 아이폰 사파리: 무음 모드에서도 들리게 부탁해요
+function unlockSpeech(){
+  removeEventListener('pointerdown',unlockSpeech,true);removeEventListener('touchend',unlockSpeech,true);
+  try{const ss=window.speechSynthesis;if(ss&&!ss.speaking&&!ss.pending){const u=new SpeechSynthesisUtterance('');u.volume=0;ss.speak(u)}}catch(e){}
+}
+addEventListener('pointerdown',unlockSpeech,true);addEventListener('touchend',unlockSpeech,true);
+let iosTold=false;
 async function deviceSay(text){
   const ss=window.speechSynthesis;if(!ss||typeof SpeechSynthesisUtterance==='undefined')throw {code:'기기 목소리 없음'};
+  if(IOS&&!iosTold){iosTold=true;note('아이폰은 옆면 무음 스위치를 끄고, 소리를 키워야 할망 목소리가 들려.')}
   // 크롬은 멈추자마자 바로 읽히면 소리 없이 끝나 버릴 때가 있어서, 멈춘 뒤 잠깐 쉬었다 읽어요
   if(ss.speaking||ss.pending){ss.cancel();await new Promise(r=>setTimeout(r,200))}
   return deviceSpeak(ss,text);
@@ -665,8 +675,11 @@ function deviceSpeak(ss,text){return new Promise((ok,no)=>{
   const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.rate=dev.rate;u.pitch=dev.pitch;
   const ko=koVoices();const v=ko.find(x=>'dev:'+x.name===vpref)||ko[0];if(v)u.voice=v;
   // 소리를 못 내는 브라우저는 시작 신호 없이 바로 '끝'을 보내요. 그럴 땐 읽은 것으로 치지 않아요.
-  let started=false;const t0=Date.now();u.onstart=()=>{started=true};
-  u.onend=()=>{if(!started&&Date.now()-t0<150)no({code:'이 브라우저는 소리를 못 내요'});else ok()};u.onerror=e=>no({code:e.error||'기기 목소리 오류'});ss.speak(u);
+  let started=false,gone=false;const t0=Date.now();u.onstart=()=>{started=true};
+  // 4초가 지나도 읽기 시작을 안 하면, 소리를 못 낸 것으로 보고 안내를 띄워요 (아이폰에서 아무 신호 없이 멈출 때가 있어요)
+  const late=setTimeout(()=>{if(!started&&!gone){gone=true;try{ss.cancel()}catch(e){}no({code:'읽기를 시작하지 못했어요'})}},4000);
+  u.onend=()=>{clearTimeout(late);if(gone)return;gone=true;if(!started&&Date.now()-t0<150)no({code:'이 브라우저는 소리를 못 내요'});else ok()};
+  u.onerror=e=>{clearTimeout(late);if(gone)return;gone=true;no({code:e.error||'기기 목소리 오류'})};ss.speak(u);
 })}
 // 아래아(ㆍ)는 읽기 프로그램이 못 읽어서, 소리 낼 때만 요즘 발음(ㆍ→ㅗ, ᆢ→ㅕ)으로 바꿔요. 화면 글자는 그대로예요.
 const ARA=/([ᄀ-ᄒ])([ᆞᆢ])([ᆨ-ᇂ]?)/g;
