@@ -131,6 +131,7 @@ footer{color:var(--mute);font-size:14px;padding:0 20px 32px;max-width:1240px;mar
 .trust i{font-style:normal;font-size:12px;line-height:1.5;padding:0 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute);background:var(--card)}
 .trust i.ok{color:var(--good);border-color:var(--good)}
 .howto{margin:-6px 0 14px;color:var(--mute)}
+.quizonly{margin:16px 0 0}.howto.quizhint{margin:6px 0 14px;font-size:15px;text-align:center}
 .banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--tansoft);border:2px solid var(--tan);border-radius:16px;padding:12px 16px;margin-bottom:16px}
 .banner p{margin:0;flex:1 1 260px}
 .banner.tipbox{background:var(--bg);border:1px dashed var(--line);font-size:15px}
@@ -241,6 +242,8 @@ footer ul{margin:6px 0 0;padding-left:20px}
         <h2>듣고 싶은 이야기를 골라 봐</h2>
         <p class="howto">카드를 누르면 할망이 무슨 이야기인지 알려 줘. <b>한 번 더 누르면</b> 시작!</p>
         <div class="chips" id="chips"></div>
+        <button class="askbig quizonly" id="quizOnly" type="button">제주어 퀴즈만 풀기</button>
+        <p class="howto quizhint">이야기 없이, 이야기에 나오는 제주어 5개를 골라 뜻을 물어봐.</p>
         <details class="more">
           <summary>글로 할망한테 말하기</summary>
           <form class="row" id="reqForm">
@@ -549,7 +552,7 @@ function goHome(){
 }
 $('#toHome').addEventListener('click',goHome);
 async function start(q,forced){
-  if(busy)return;busy=true;const my=++runId;q=(q||'').trim()||'아무 이야기나';
+  if(busy)return;busy=true;const my=++runId;q=(q||'').trim()||'아무 이야기나';quiz=null;
   $('#log').textContent='';show('story');
   $('#taleTitle').textContent='이야기 준비 중';$('#dots').textContent='';$('#tip').hidden=true;$('#qAns').textContent='';$('#askAns').hidden=true;$('#pic').hidden=true;
   $('#sceneText').textContent='할망이 이야기를 찾고 있어. ᄒᆞᆫ꼼만 기다려 줘…';$('#sceneText').classList.add('spin');
@@ -566,7 +569,7 @@ async function start(q,forced){
 }
 // 지난번에 멈춘 장면부터 이어서 들려줘요
 function resumeStory(r){
-  const t=TALES.find(x=>x.id===r.id);if(!t||busy)return;runId++;
+  const t=TALES.find(x=>x.id===r.id);if(!t||busy)return;runId++;quiz=null;
   $('#log').textContent='';show('story');$('#qAns').textContent='';$('#askAns').hidden=true;$('#sceneText').classList.remove('spin');
   const sc=Array.isArray(r.scenes)&&r.scenes.length?r.scenes:t.scenes;
   cur={tale:t,scenes:sc,chosen:new Set(r.chosen||[]),i:Math.max(0,Math.min(r.i||0,sc.length-1)),used:new Set(),lv:rec.level,logged:false};
@@ -763,13 +766,26 @@ $('#qForm').addEventListener('submit',async e=>{
 function shuffle(a){for(let i=a.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[a[i],a[k]]=[a[k],a[i]]}return a}
 // 퀴즈에 낼 단어는 AI가 아니라 정해진 규칙으로 골라요 (제주어 비율 판단이 흔들리지 않게)
 let quizMaking=false;
+// 뜻 맞히기 문제 하나: 정답 뜻 + 다른 단어 뜻 2개 (같은 뜻이 두 번 나오지 않게)
+const fixedQ=j=>{const others=shuffle([...new Set(Object.values(W))].filter(v=>v!==W[j])).slice(0,2);return {j,ans:W[j],opts:shuffle([W[j],...others])}};
+// 퀴즈만 풀기: 이야기에 실제로 나오는 제주어(사전 52개 중 이야기 속 단어)에서 골라요
+const QUIZ_N=5,STORY_WORDS=Object.keys(W).filter(k=>TALES.some(t=>t.scenes.some(x=>x.includes('[['+k+'|'))));
+function startQuizOnly(){
+  if(busy)return; // AI 퀴즈를 만들던 중이어도 괜찮아요: runId가 바뀌어서 그쪽은 스스로 멈춰요
+  leaveStory();runId++;stopPlay();$('#log').textContent='';
+  const ws=shuffle([...STORY_WORDS]).slice(0,QUIZ_N);
+  quiz={items:ws.map(fixedQ),k:0,res:[],only:true};
+  log('찾기',`이야기에 나오는 제주어 ${STORY_WORDS.length}개 가운데 ${ws.length}개를 아무렇게나 골라 퀴즈를 냈어요`);
+  show('quiz');ask();say(`제주어 퀴즈 ${ws.length}문제! 뜻을 골라 봐.`);
+}
+$('#quizOnly').addEventListener('click',startQuizOnly);
 async function startQuiz(){
   if(quizMaking)return;
   let ws=[...cur.used];if(!ws.length)ws=[...cur.chosen];
   ws.sort((a,b)=>(rec.review.includes(b)?1:0)-(rec.review.includes(a)?1:0));
   ws=ws.slice(0,3);
-  if(!ws.length){finish([]);return}
-  const fixed=j=>{const others=shuffle(Object.values(W).filter(v=>v!==W[j])).slice(0,2);return {j,ans:W[j],opts:shuffle([W[j],...others])}};
+  if(!ws.length){quiz=null;finish([]);return}
+  const fixed=fixedQ;
   let items=ws.map(fixed),byAI=0;
   // AI 자리 ②: 방금 들은 장면으로 문제·보기·해설을 한 번에 만들어요. 안 된 문제는 고정 퀴즈로 채워요.
   if(AI.on('quiz')){
@@ -816,18 +832,21 @@ function finish(res){
     if(r.ok){if(!rec.learned.includes(r.j))rec.learned.push(r.j);rec.review=rec.review.filter(x=>x!==r.j);rec.wrong[r.j]=0}
     else{rec.wrong[r.j]=(rec.wrong[r.j]||0)+1;if(rec.wrong[r.j]>=2&&!rec.review.includes(r.j)){rec.review.push(r.j);again.push(r.j)}}
   }
-  if(!rec.heard.includes(cur.tale.id))rec.heard.push(cur.tale.id);
+  const only=!!(quiz&&quiz.only);
+  if(!only&&!rec.heard.includes(cur.tale.id))rec.heard.push(cur.tale.id);
   log('기억하기',`퀴즈 ${n}문제 중 ${c}문제를 맞혔다고 적어 뒀어요`);
   log('판단하기',rec.level===old?`제주어 비율은 ${rec.level}% 그대로 두기로 했어요`:`제주어 비율을 ${old}%에서 ${rec.level}%로 바꿨어요`);
   if(again.length)log('기억하기',`두 번 틀린 단어(${again.join(', ')})는 다음 이야기에 다시 넣을게요`);
   save();
-  if(n)logRecord({kind:'quiz',tale_id:cur.tale.id,title:cur.tale.title,total:n,correct:c,items:res.map(r=>({jeju:r.j,answer:r.ans,picked:r.picked,ok:r.ok})),level_before:old,level_after:rec.level});
+  if(n)logRecord({kind:'quiz',tale_id:only?'quiz':cur.tale.id,title:only?'제주어 퀴즈':cur.tale.title,total:n,correct:c,items:res.map(r=>({jeju:r.j,answer:r.ans,picked:r.picked,ok:r.ok})),level_before:old,level_after:rec.level});
   $('#score').textContent=n?`퀴즈 ${n}문제 중 ${c}문제를 맞혔어.`:'오늘은 퀴즈 없이 이야기만 들었어.';
   $('#decide').textContent=decide;
   const tw=$('#todayWords');tw.textContent='';
-  [...cur.used].forEach(j=>{const s=el('span');s.append(el('b','',j),` = ${W[j]}`);tw.append(s)});
-  if(!cur.used.size)tw.append(el('span','','없음'));
+  const met=only?res.map(r=>r.j):[...cur.used];
+  met.forEach(j=>{const s=el('span');s.append(el('b','',j),` = ${W[j]}`);tw.append(s)});
+  if(!met.length)tw.append(el('span','','없음'));
   endButtons(false);
+  if(only&&!isNight()){for(const x of $('#nextBtns').querySelectorAll('.go'))x.className='ghost';const a=el('button','go','퀴즈 한 번 더');a.type='button';a.addEventListener('click',startQuizOnly);$('#nextBtns').prepend(a)}
   show('result');
 }
 
@@ -920,7 +939,7 @@ async function chatAsk(text,faq){
   chatSugs(r.sugs||(chatTale?faqSugs():taleSugs()));
 }
 // 지금 보고 있는 이야기가 있으면 그 이야기로, 처음 화면이면 이야기 고르기부터 시작해요
-function nowTale(){return ($('#home').hidden&&$('#meet').hidden&&cur&&cur.tale)?cur.tale.id:null}
+function nowTale(){if(quiz&&quiz.only&&$('#story').hidden)return null;return ($('#home').hidden&&$('#meet').hidden&&cur&&cur.tale)?cur.tale.id:null}
 function openChat(){
   if(!$('#story').hidden)pausePlay();else stopPlay();
   const t=nowTale(),fresh=!$('#chatLog').children.length||(t&&t!==chatTale);
